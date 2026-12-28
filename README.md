@@ -1,2 +1,5 @@
-# codeaibc-moiz12-distrobill-pakistan
-DistroBill Pakistan by Moiz Ur Rehman
+# DistroBill Pakistan
+
+Built by **Moiz Ur Rehman** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/moiz12/distrobill-pakistan/

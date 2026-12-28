@@ -1,0 +1,1427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>DistroBill Pakistan — Billing, Udhaar, Recovery</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f2f6f2; --surface:#fff; --text:#0c1f16; --dim:#5d6f64; --border:#dce8de;
+  --accent:#0a7a42; --accent-dark:#065c31; --on-accent:#fff; --amber:#d97706; --red:#dc2626;
+  --amber-bg:#fffbeb; --amber-tx:#92400e; --red-bg:#fef2f2; --green-bg:#f0fdf4; --green-tx:#166534;
+  --wa:#25d366; --shadow:0 1px 3px rgba(6,60,35,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#08130d; --surface:#10201a; --text:#eaf5ee; --dim:#93ab9c; --border:#1e3629;
+    --accent:#22b573; --accent-dark:#0a7a42; --on-accent:#04140b;
+    --amber-bg:#2a1f08; --amber-tx:#fbbf24; --red-bg:#2a0f0f; --green-bg:#0a2417; --green-tx:#4ade80;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.375rem}
+button{cursor:pointer;font:inherit}
+input,select{font:inherit}
+a{color:var(--accent)}
+.wrap{max-width:72rem;margin:0 auto;padding:0 1rem 4rem}
+.wrap-wide{max-width:80rem;margin:0 auto}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1rem;box-shadow:var(--shadow)}
+.card.warn{border-color:#fcd34d}
+.btn{display:inline-block;border:0;border-radius:.75rem;background:var(--accent);color:var(--on-accent);
+  padding:.625rem 1rem;font-size:.875rem;font-weight:700;text-decoration:none;text-align:center}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-ghost{display:inline-block;border:1px solid var(--border);border-radius:.75rem;background:var(--surface);
+  color:var(--text);padding:.5rem .75rem;font-size:.875rem;font-weight:600;text-decoration:none;text-align:center}
+.btn-ghost:disabled{opacity:.5;cursor:not-allowed}
+.btn-wa{display:inline-block;border-radius:.75rem;background:var(--wa);color:#fff;padding:.625rem 1rem;
+  font-size:.875rem;font-weight:700;text-decoration:none;text-align:center}
+.btn-danger{display:inline-block;border:1px solid #fecaca;border-radius:.75rem;background:var(--red-bg);
+  color:var(--red);padding:.5rem .75rem;font-size:.875rem;font-weight:600}
+.btn-danger-solid{display:inline-block;border:0;border-radius:.75rem;background:var(--red);color:#fff;
+  padding:.5rem .75rem;font-size:.875rem;font-weight:700}
+.input{width:100%;border:1px solid var(--border);border-radius:.75rem;background:var(--surface);
+  color:var(--text);padding:.5rem .75rem;font-size:.875rem;outline:none}
+.input:focus{border-color:var(--accent)}
+label.field{display:block}
+label.field>span{display:block;margin-bottom:.25rem;font-size:.75rem;font-weight:700;color:var(--dim)}
+.grid{display:grid;gap:.75rem}
+.g2{grid-template-columns:1fr}
+@media(min-width:640px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+  .g6{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1024px){.g4{grid-template-columns:repeat(4,1fr)}.g6{grid-template-columns:repeat(6,1fr)}
+  .hero-grid{grid-template-columns:1fr 1fr}}
+.stats2{grid-template-columns:1fr 1fr}
+@media(min-width:1280px){.stats4{grid-template-columns:repeat(4,1fr)}}
+.badge{display:inline-block;border-radius:999px;padding:.125rem .5rem;font-size:.75rem;font-weight:700;text-transform:capitalize}
+.b-demo,.b-pending{background:#fef3c7;color:#92400e}
+.b-active,.b-approved{background:#dcfce7;color:#166534}
+.b-blocked,.b-rejected{background:#fee2e2;color:#991b1b}
+.b-expired{background:#e5e7eb;color:#374151}
+.note-ok{border-radius:.75rem;background:var(--green-bg);color:var(--green-tx);padding:.75rem;font-size:.875rem;font-weight:600}
+.note-err{border-radius:.75rem;background:var(--red-bg);color:var(--red);padding:.75rem;font-size:.875rem;font-weight:600}
+.note-warn{border-radius:.75rem;background:var(--amber-bg);color:var(--amber-tx);padding:.75rem;font-size:.875rem;font-weight:600}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem}
+.rows>*+*{border-top:1px solid var(--border)}
+.rows>div{padding:.75rem 0}
+.dim{color:var(--dim)} .small{font-size:.875rem} .xs{font-size:.75rem}
+.bold{font-weight:700} .xbold{font-weight:800} .num{font-variant-numeric:tabular-nums}
+.mt{margin-top:1rem}.mt2{margin-top:1.5rem}.mb{margin-bottom:1rem}
+h1,h2,h3,p{margin:0}
+h2.sec{font-size:1.125rem;font-weight:800}
+.pill{display:inline-block;border:1px solid var(--border);background:var(--surface);border-radius:999px;
+  padding:.375rem .75rem;font-size:.75rem;font-weight:700}
+.link-btn{background:none;border:0;color:var(--accent);font-size:.875rem;font-weight:700;padding:.25rem 0;min-height:2rem}
+/* Portal layout */
+.portal{display:flex;gap:0}
+@media(min-width:1024px){.portal{gap:1.5rem;padding:0 1rem}}
+aside.side{display:none}
+@media(min-width:1024px){
+  aside.side{display:flex;flex-direction:column;width:15rem;flex-shrink:0;position:sticky;top:0;height:100vh;
+    background:var(--accent-dark);color:#fff;padding:1rem;border-radius:0 0 1rem 1rem}
+}
+.side nav{display:flex;flex-direction:column;gap:.25rem;margin-top:1.25rem}
+.side nav button{border:0;background:transparent;color:#fff;text-align:left;border-radius:.75rem;
+  padding:.625rem .75rem;font-size:.875rem;font-weight:600}
+.side nav button:hover{background:rgba(255,255,255,.1)}
+.side nav button.on{background:#fff;color:var(--accent-dark)}
+main.portal-main{flex:1;min-width:0;padding:1rem 1rem 4rem}
+@media(min-width:1024px){main.portal-main{padding:1rem 0 4rem}}
+nav.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+@media(min-width:1024px){nav.tabs{display:none}}
+nav.tabs button{border-radius:999px;padding:.5rem .75rem;font-size:.875rem;font-weight:700;
+  border:1px solid var(--border);background:var(--surface);color:var(--text)}
+nav.tabs button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.only-lg{display:none}
+@media(min-width:1024px){.only-lg{display:inline-block}.only-sm{display:none}}
+.bar-track{height:.75rem;flex:1;overflow:hidden;border-radius:999px;background:var(--bg)}
+.bar-fill{height:100%;border-radius:999px}
+.item-row{display:grid;grid-template-columns:1fr 4.2rem 5.8rem 2.4rem;gap:.5rem;align-items:end}
+@media(max-width:480px){.item-row{grid-template-columns:1fr 3.6rem 5rem 2.4rem}}
+.banner-dark{border-radius:1rem;background:var(--accent-dark);color:#fff;padding:1.25rem}
+.auth-wrap{max-width:28rem;margin:0 auto;padding:2.5rem 1rem 4rem}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;padding:1.75rem;box-shadow:var(--shadow)}
+.lock-badge{width:3.5rem;height:3.5rem;border-radius:1rem;background:var(--accent-dark);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:1rem}
+.pw-wrap{position:relative}
+.pw-wrap .input{padding-right:2.9rem}
+.pw-eye{position:absolute;top:50%;right:.25rem;transform:translateY(-50%);width:2.5rem;
+  display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:.5rem;
+  color:var(--dim);padding:0}
+.pw-eye:hover{color:var(--accent)}
+.pw-eye:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;color:var(--accent)}
+.id-box{border:1px dashed var(--accent);border-radius:.75rem;padding:.75rem;text-align:center;background:var(--green-bg)}
+@media print{nav.tabs,aside.side,.no-print{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ============ State (in-memory; backup/restore via JSON file) ============ */
+var DB = {
+  settings:{ownerWhatsapp:"",ownerEmail:"",planPrice:6000,jazzcashTitle:"",jazzcashNumber:"",
+    easypaisaTitle:"",easypaisaNumber:"",bankName:"",bankTitle:"",bankAccount:""},
+  tenants:[], data:{}, nextTenantId:1, nextConsumer:1001
+};
+var screen = {kind:"landing"};      /* landing | super | portal */
+var tab = "dashboard";
+var note = "", noteErr = false;
+var sentRequest = null;
+var superSearch = "", superFilter = "all", confirmDelete = null;
+var partyQuery = "";
+var draft = null;                    /* invoice draft */
+var fbrDraft = {};
+/* Browser-local persistence: data + Super Admin password hash live in this browser only. */
+var DB_KEY="distrobill_db_v1", SUPER_KEY="distrobill_super_hash_v1", LOCK_KEY="distrobill_super_lock_v1";
+var superAuthed=false, superFails=0, superLockUntil=0;
+try{var _lock=JSON.parse(localStorage.getItem(LOCK_KEY)||"null");
+  if(_lock){superFails=_lock.fails||0;superLockUntil=_lock.until||0;}}catch(e){}
+function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(DB));}catch(e){}}
+function loadDB(){try{var raw=localStorage.getItem(DB_KEY);if(!raw)return;
+  var obj=JSON.parse(raw);
+  if(obj&&obj.settings&&Array.isArray(obj.tenants)&&obj.data){
+    var def=DB.settings;DB=obj;DB.settings=Object.assign({},def,obj.settings);
+    if(!DB.nextTenantId)DB.nextTenantId=DB.tenants.length+1;
+    if(!DB.nextConsumer)DB.nextConsumer=1001+DB.tenants.length;
+  }}catch(e){}}
+loadDB();
+function superHash(){try{return localStorage.getItem(SUPER_KEY)||"";}catch(e){return "";}}
+function saveLock(){try{localStorage.setItem(LOCK_KEY,
+  JSON.stringify({fails:superFails,until:superLockUntil}));}catch(e){}}
+async function sha256(text){
+  if(!window.crypto||!crypto.subtle)throw new Error("no-subtle");
+  var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(function(b){
+    return b.toString(16).padStart(2,"0");}).join("");
+}
+async function makePwHash(pw){
+  var salt=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function(b){
+    return b.toString(16).padStart(2,"0");}).join("");
+  return "v2:"+salt+":"+await sha256(salt+":"+pw);
+}
+async function verifyPwHash(pw,stored){
+  if(!stored)return false;
+  if(stored.indexOf("v2:")===0){
+    var parts=stored.split(":");
+    return parts.length===3&&(await sha256(parts[1]+":"+pw))===parts[2];
+  }
+  return (await sha256(pw))===stored; /* purana unsalted hash bhi chalega */
+}
+function requireSuper(){
+  if(superAuthed)return true;
+  screen={kind:"super"};setNote("Pehle Super Admin login karo.",true);render();return false;
+}
+var EYE_SVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYE_OFF_SVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><line x1="4" y1="4" x2="20" y2="20"/></svg>';
+function togglePw(id,btn){var e=document.getElementById(id);if(!e)return;
+  e.type=e.type==="password"?"text":"password";
+  var shown=e.type==="text";
+  btn.innerHTML=shown?EYE_OFF_SVG:EYE_SVG;
+  btn.setAttribute("aria-pressed",shown?"true":"false");
+  btn.setAttribute("aria-label",shown?"Password chhupao":"Password dikhao");
+  btn.title=shown?"Password chhupao":"Password dikhao";
+  e.focus();}
+
+var METHOD = {cash:"Cash",jazzcash:"JazzCash",easypaisa:"Easypaisa",bank:"Bank Transfer",cheque:"Cheque",udhaar:"Udhaar"};
+var ROLE = {order_booker:"Order Booker",salesman:"Salesman",driver:"Driver",accountant:"Accountant",manager:"Manager / Owner"};
+var FBR = {not_submitted:"FBR: Not submitted",submitted:"FBR: Submitted",verified:"FBR: Verified"};
+
+function rs(n){return "Rs "+Math.round(n).toLocaleString("en-PK");}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function waLink(phone,text){var p=String(phone).replace(/\D/g,"");
+  if(p.charAt(0)==="0")p="92"+p.slice(1);
+  return "https://wa.me/"+p+"?text="+encodeURIComponent(text);}
+function daysLeft(iso){if(!iso)return "—";
+  var d=Math.ceil((new Date(iso).getTime()-Date.now())/86400000);
+  if(d<0)return Math.abs(d)+" din guzar gaye";
+  if(d===0)return "aaj akhri din";
+  return d+" din baqi";}
+function dateStr(offsetDays){var d=new Date();d.setDate(d.getDate()+offsetDays);
+  return d.toISOString().slice(0,10);}
+function tenant(){return DB.tenants.filter(function(t){return t.id===screen.tenantId;})[0];}
+function tdata(id){return DB.data[id];}
+function balances(id){var d=tdata(id),m={};
+  d.parties.forEach(function(p){m[p.id]=p.openingBalance;});
+  d.invoices.forEach(function(i){m[i.partyId]=(m[i.partyId]||0)+i.total;});
+  d.payments.forEach(function(p){m[p.partyId]=(m[p.partyId]||0)-p.amount;});
+  return m;}
+function totalUdhaar(id){var b=balances(id),s=0;
+  Object.keys(b).forEach(function(k){if(b[k]>0)s+=b[k];});return s;}
+function log(id,text){tdata(id).activity.unshift({id:Date.now()+Math.random(),text:text,createdAt:new Date().toISOString()});}
+function setNote(msg,err){note=msg;noteErr=!!err;}
+function field(label,inner){return '<label class="field"><span>'+esc(label)+'</span>'+inner+'</label>';}
+function badge(st){return '<span class="badge b-'+esc(st)+'">'+esc(st)+'</span>';}
+function noteHtml(){return note?'<p role="status" class="'+(noteErr?"note-err":"note-ok")+' mt">'+esc(note)+'</p>':"";}
+function fmtDateTime(iso){return iso?new Date(iso).toLocaleString([],{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}):"—";}
+function enforceExpiry(){
+  var now=Date.now(),changed=false;
+  DB.tenants.forEach(function(t){
+    if(t.status==="demo"&&t.demoEndsAt&&new Date(t.demoEndsAt).getTime()<=now){
+      t.status="blocked";t.blockedReason="demo_expired";changed=true;
+      if(DB.data[t.id])log(t.id,"3-day demo khatam — account auto-block ho gaya");
+    }else if(t.status==="active"&&t.paidUntil&&new Date(t.paidUntil).getTime()<=now){
+      t.status="blocked";t.blockedReason="subscription_expired";changed=true;
+      if(DB.data[t.id])log(t.id,"Monthly subscription khatam — account auto-block ho gaya");
+    }
+  });
+  if(changed)saveDB();
+}
+
+/* ============ Seed demo data (same as full app) ============ */
+function emptyData(){return {parties:[],products:[],invoices:[],payments:[],staff:[],subscriptionPayments:[],activity:[],seq:{party:1,product:1,invoice:1,payment:1,staff:1,sub:1}};}
+function seedData(t){
+  var d=emptyData();
+  var city=t.city||"Lahore";
+  [["Al-Madina Store","Bilal Ahmed","0300-1234567",city,"Ichhra",400000,185000],
+   ["Sultan General Store","Ch. Sultan","0321-7654321","Kasur","Main Bazaar",300000,128000],
+   ["Khan Super Market","Malik Javed","0333-4567890","Shahdara","GT Road",250000,74900],
+   ["Fresh Mart","Ayesha Khan","0345-9876543",city,"Valencia",500000,0]
+  ].forEach(function(r){d.parties.push({id:d.seq.party++,name:r[0],ownerName:r[1],phone:r[2],city:r[3],area:r[4],creditLimit:r[5],openingBalance:r[6]});});
+  [["Dalda Cooking Oil 5L","OIL-5L","carton",240,50,2850,3050],
+   ["Lifebuoy Soap 4x100g","SOAP-LB","carton",180,40,4200,4600],
+   ["Olpers Milk 1L","MLK-1L","carton",95,60,3100,3350],
+   ["Tapal Danedar 950g","TEA-950","carton",8,25,9800,10400],
+   ["Surf Excel 2kg","DET-2K","carton",130,30,5600,5950]
+  ].forEach(function(r){d.products.push({id:d.seq.product++,name:r[0],sku:r[1],unit:r[2],stock:r[3],reorderLevel:r[4],costPrice:r[5],salePrice:r[6]});});
+  function item(i,qty){var p=d.products[i];return {productId:p.id,name:p.name,qty:qty,rate:p.salePrice};}
+  function inv(pi,items,paid,method,dueOff,fbr,no){
+    var total=items.reduce(function(s,i){return s+i.qty*i.rate;},0);
+    d.invoices.unshift({id:d.seq.invoice++,invoiceNo:"INV-"+(1000+no),partyId:d.parties[pi].id,
+      partyName:d.parties[pi].name,items:items,total:total,paid:paid,paymentMethod:method,
+      dueDate:dateStr(dueOff),fbrStatus:fbr,irn:fbr==="verified"?"IRN-"+no+"8F3A":"",createdAt:new Date().toISOString()});
+    if(paid>0)d.payments.unshift({id:d.seq.payment++,partyId:d.parties[pi].id,partyName:d.parties[pi].name,
+      amount:paid,method:METHOD[method]&&method!=="udhaar"?method:"cash",reference:"INV-"+(1000+no),
+      note:"Invoice payment",createdAt:new Date().toISOString()});
+  }
+  inv(0,[item(0,30),item(1,10)],0,"udhaar",-12,"verified",1);
+  inv(1,[item(2,20),item(4,5)],20000,"cash",-5,"verified",2);
+  inv(3,[item(0,40),item(3,6)],184400,"bank",7,"submitted",3);
+  inv(2,[item(1,12)],0,"udhaar",4,"not_submitted",4);
+  d.payments.unshift({id:d.seq.payment++,partyId:d.parties[0].id,partyName:d.parties[0].name,amount:50000,method:"jazzcash",reference:"JC-884120",note:"Recovery",createdAt:new Date().toISOString()});
+  d.payments.unshift({id:d.seq.payment++,partyId:d.parties[1].id,partyName:d.parties[1].name,amount:35000,method:"easypaisa",reference:"EP-552310",note:"Recovery",createdAt:new Date().toISOString()});
+  [[t.ownerName,"manager","All routes",t.whatsapp,0],
+   ["Usman Tariq","order_booker","Ichhra + Valencia","0301-2345678",45000],
+   ["Ali Raza","salesman","Kasur + Shahdara","0322-8765432",40000],
+   ["Hassan Driver","driver","Delivery van 1","0334-1122334",38000]
+  ].forEach(function(r){d.staff.push({id:d.seq.staff++,name:r[0],role:r[1],route:r[2],phone:r[3],salary:r[4]});});
+  d.activity.push({id:1,text:"Demo start — sample parties, products aur invoices load ho gaye",createdAt:new Date().toISOString()});
+  return d;
+}
+function createDemoRequest(f){
+  var t={id:DB.nextTenantId++,consumerId:"DST-"+(DB.nextConsumer++),
+    businessName:f.company||f.ownerName,companyName:f.company,
+    ownerName:f.ownerName,whatsapp:f.whatsapp,email:f.email,city:f.location,category:"General Trading",
+    password:f.passwordHash||"",passwordChosen:!!f.passwordHash,status:"pending",planPrice:DB.settings.planPrice,ntn:"",blockedReason:"",
+    demoStartedAt:null,demoEndsAt:null,paidUntil:null,requestedAt:new Date().toISOString()};
+  DB.tenants.push(t);DB.data[t.id]=emptyData();return t;
+}
+function genPassword(){return "DB"+Math.floor(100000+Math.random()*900000);}
+function approveDemo(id){
+  if(!requireSuper())return;
+  var t=DB.tenants.filter(function(x){return x.id===id;})[0];
+  if(!t||(t.status!=="pending"&&t.status!=="rejected"))return;
+  if(!t.consumerId)t.consumerId="DST-"+(DB.nextConsumer++);
+  if(!t.password)t.password=genPassword();
+  t.status="demo";t.blockedReason="";
+  t.demoStartedAt=new Date().toISOString();
+  t.demoEndsAt=new Date(Date.now()+3*86400000).toISOString();
+  if(!tdata(id)||!tdata(id).parties.length)DB.data[id]=seedData(t);
+  log(id,"Demo approve ho gaya — 3 din ka demo start, khatam: "+fmtDateTime(t.demoEndsAt));
+  setNote(t.ownerName+" ka 3-day demo approve ho gaya (khatam: "+fmtDateTime(t.demoEndsAt)
+    +"). Consumer ID: "+t.consumerId
+    +(t.passwordChosen
+      ?" — customer apne banaye hue password se login karega, WhatsApp button se usay bata do ke demo khul gaya hai."
+      :" • Password: "+t.password+" — WhatsApp button se customer ko bhej do, phir hi uska login khulega."));
+  render();
+}
+function rejectDemo(id){
+  if(!requireSuper())return;
+  var t=DB.tenants.filter(function(x){return x.id===id;})[0];
+  if(!t||t.status!=="pending")return;
+  t.status="rejected";t.blockedReason="rejected";
+  setNote(t.ownerName+" ki demo request reject kar di — demo nahi milega.");
+  render();
+}
+function newRequest(){sentRequest=null;setNote("");render();}
+/* ============ Landing ============ */
+function renderLanding(){
+  var s=DB.settings;
+  var features=[
+    ["Billing & Invoices","Party select karo, items lagao, invoice tayyar — stock khud kam ho jata hai."],
+    ["Udhaar Ledger","Har party ka balance, credit limit aur overdue aging ek nazar mein."],
+    ["Recovery & Payments","Cash, JazzCash, Easypaisa, bank ya cheque — har payment method ke saath record."],
+    ["WhatsApp Reminder","Udhaar wali party ko ek tap par WhatsApp par yaad-dahani bhejo."],
+    ["Inventory & Stock","Low-stock alert ke saath har product ka stock aur rate."],
+    ["Staff & Routes","Order booker, salesman aur driver — har ek ka route/area set karo."],
+    ["FBR e-Invoicing Record","Har invoice ka FBR status aur IRN number record rakho."]];
+  var right;
+  if(sentRequest){
+    var reqMsg="Assalam-o-Alaikum, mujhe DistroBill ka 3-day free demo chahiye.\nConsumer ID: "+sentRequest.consumerId+"\nNaam: "+sentRequest.ownerName
+      +"\nNumber: "+sentRequest.whatsapp+"\nEmail: "+sentRequest.email
+      +(sentRequest.companyName?"\nCompany: "+sentRequest.companyName:"")
+      +(sentRequest.city?"\nLocation: "+sentRequest.city:"");
+    right='<div class="card"><p class="xbold" style="font-size:1.125rem;color:var(--accent)">Demo request bhej di gayi!</p>'
+      +'<p class="small mt"><strong>'+esc(sentRequest.ownerName)+'</strong> • '+esc(sentRequest.whatsapp)
+      +'<br>'+esc(sentRequest.email)
+      +(sentRequest.companyName?'<br>Company: '+esc(sentRequest.companyName):"")
+      +(sentRequest.city?'<br>Location: '+esc(sentRequest.city):"")+'</p>'
+      +'<div class="id-box mt"><p class="xs bold dim">Aapki Consumer ID</p>'
+      +'<p class="xbold num" style="font-size:1.5rem;letter-spacing:.05em">'+esc(sentRequest.consumerId)+'</p>'
+      +'<p class="xs dim">Status: <strong>Pending Approval</strong></p></div>'
+      +'<p class="note-warn mt">Demo abhi start nahi hua aur login abhi nahi khulega. Owner approve karega to apne banaye hue password se login karna — approve hotay hi 3-day demo start hoga. Yeh request isi browser mein save hui hai, owner ko WhatsApp par bhi bhej do taake approval mil jaye.</p>'
+      +(s.ownerWhatsapp?'<a class="btn-wa mt" style="width:100%" target="_blank" rel="noreferrer" href="'
+        +waLink(s.ownerWhatsapp,reqMsg)+'">Owner ko WhatsApp par request bhejo</a>':"")
+      +'<button type="button" class="btn-ghost mt" style="width:100%" onclick="newRequest()">Ek aur request bhejo</button></div>';
+  }else{
+    right='<form class="card" onsubmit="return submitDemo(event)">'
+      +'<h2 style="font-size:1.25rem" class="xbold">3-Day Free Demo ki request bhejo</h2>'
+      +'<p class="small dim mb">Demo foran start nahi hoga — request Pending Approval mein rahegi. Owner approve karega to apne banaye hue password se login hoga aur 3-day demo chalu hoga. Yeh static version hai: request isi browser mein save hoti hai, is liye owner ko WhatsApp par bhi request bhejo.</p>'
+      +'<div class="grid g2">'
+      +field("Aapka naam",'<input class="input" id="d-owner" placeholder="Ahmed Kashif" required>')
+      +field("WhatsApp number",'<input class="input" id="d-whatsapp" placeholder="0300-1234567" required>')
+      +'</div>'
+      +'<div class="mt">'+field("Email",'<input class="input" id="d-email" type="email" placeholder="you@example.com" required>')+'</div>'
+      +'<div class="grid g2 mt">'
+      +field("Company / Business ka naam (optional)",'<input class="input" id="d-company" placeholder="Kashif Traders">')
+      +field("Location / City (optional)",'<input class="input" id="d-location" placeholder="Lahore">')
+      +'</div>'
+      +'<div class="mt">'+pwField("Apna login password banao (8+ characters, letter + number)","d-password","new-password","Maslan: distrobill123")+'</div>'
+      +'<p class="xs dim mt">Yahi password approval ke baad login ke liye chalega — yaad rakhna, kisi ko bhejna nahi.</p>'
+      +'<button type="submit" class="btn mt" style="width:100%">Demo Request Bhejo</button>'
+      +'<p class="xs dim mt">1) Request bhejo (Consumer ID milegi) &nbsp;→&nbsp; 2) Owner approve karega &nbsp;→&nbsp; 3) Password se login, 3-day demo start &nbsp;→&nbsp; 4) 3 din baad auto-block</p>'
+      +'</form>';
+  }
+  right+='<form class="card mt" onsubmit="return submitLogin(event)">'
+    +'<h2 class="sec">Pehle se customer ho? Login karo</h2>'
+    +'<div class="grid g3 mt">'
+    +field("Consumer ID",'<input class="input" id="l-id" placeholder="DST-1001" required>')
+    +field("WhatsApp / Email",'<input class="input" id="l-contact" placeholder="0300-…" required>')
+    +pwField("Password","l-password","current-password","Apna password likho")
+    +'</div><button type="submit" class="btn-ghost mt" style="width:100%">Login</button></form>'
+    +noteHtml();
+  return '<main class="wrap">'
+    +'<header class="row" style="padding:1rem 0">'
+    +'<div style="display:flex;align-items:center;gap:.5rem">'
+    +'<div style="width:2.5rem;height:2.5rem;border-radius:.75rem;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:1.125rem" class="xbold">D</div>'
+    +'<div><p class="xbold" style="font-size:1.125rem;line-height:1">DistroBill <span style="color:var(--accent)">Pakistan</span></p>'
+    +'<p class="xs dim">Billing • Udhaar • Recovery</p></div></div>'
+    +'<button type="button" class="btn-ghost" onclick="goSuper()">Super Admin Login</button></header>'
+    +'<div class="grid hero-grid" style="gap:1.5rem"><section style="padding-top:.5rem">'
+    +'<h1 class="xbold" style="font-size:clamp(2rem,6vw,3rem);line-height:1.15">Distribution ka hisaab,<br>ab ek hi screen par.</h1>'
+    +'<p class="dim mt">FMCG, pharma aur general trading distributors ke liye — billing, udhaar ledger, recovery aur stock, sab kuch mobile par.</p>'
+    +'<div class="mt" style="display:flex;flex-wrap:wrap;align-items:center;gap:.75rem">'
+    +'<div style="border-radius:1rem;background:var(--accent);color:var(--on-accent);padding:.75rem 1.25rem">'
+    +'<p class="xbold num" style="font-size:1.5rem">'+rs(s.planPrice)+'<span class="small" style="font-weight:600"> / month</span></p>'
+    +'<p class="xs" style="opacity:.9">3-day free demo — approval ke baad</p></div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:.5rem">'
+    +["JazzCash","Easypaisa","Bank Transfer","Cash"].map(function(m){return '<span class="pill">'+m+'</span>';}).join("")
+    +'</div></div>'
+    +'<ul style="list-style:none;margin:1.5rem 0 0;padding:0;display:grid;gap:.75rem">'
+    +features.map(function(f){return '<li style="display:flex;gap:.75rem">'
+      +'<span style="margin-top:.125rem;width:1.5rem;height:1.5rem;flex-shrink:0;border-radius:999px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:.75rem" class="xbold">✓</span>'
+      +'<p class="small"><strong>'+f[0]+'</strong> — <span class="dim">'+f[1]+'</span></p></li>';}).join("")
+    +'</ul>'
+    +(s.ownerWhatsapp?'<a class="btn-wa mt2" href="'+waLink(s.ownerWhatsapp,"Assalam-o-Alaikum, mujhe DistroBill ka demo chahiye.")+'" target="_blank" rel="noreferrer">WhatsApp par rabta karein</a>':"")
+    +'</section><section>'+right+'</section></div></main>';
+}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():"";}
+async function submitDemo(ev){ev.preventDefault();
+  var f={ownerName:val("d-owner"),whatsapp:val("d-whatsapp"),email:val("d-email"),
+    company:val("d-company"),location:val("d-location"),password:val("d-password")};
+  if(f.ownerName.length<2){formError(ev,"Apna naam likho.");return false;}
+  if(f.whatsapp.replace(/\D/g,"").length<10){formError(ev,"Sahi WhatsApp number likho — kam se kam 10 digits wala number chahiye.");return false;}
+  if(f.email.indexOf("@")<1||f.email.indexOf(".")<0){formError(ev,"Sahi email likho — maslan: you@example.com.");return false;}
+  var pwErr=pwProblem(f.password);
+  if(pwErr){formError(ev,pwErr);return false;}
+  var dup=DB.tenants.filter(function(t){return t.whatsapp===f.whatsapp
+    ||t.email.toLowerCase()===f.email.toLowerCase();})[0];
+  if(dup&&dup.status==="pending"){sentRequest=dup;
+    setNote("Yeh request pehle se approval ke liye pending hai — dobara bhejne ki zaroorat nahi.");render();return false;}
+  if(dup&&dup.status!=="rejected"){
+    setNote("Is WhatsApp/email par account pehle se hai — neeche se login karo.",true);render();return false;}
+  try{f.passwordHash=await makePwHash(f.password);}
+  catch(e){formError(ev,"Is browser mein password secure save nahi ho saka — page ko normal browser tab mein khol kar dobara try karo.");return false;}
+  if(dup){
+    dup.ownerName=f.ownerName;dup.whatsapp=f.whatsapp;dup.email=f.email;
+    dup.companyName=f.company;dup.businessName=f.company||f.ownerName;dup.city=f.location;
+    dup.status="pending";dup.blockedReason="";dup.password=f.passwordHash;dup.passwordChosen=true;
+    if(!dup.consumerId)dup.consumerId="DST-"+(DB.nextConsumer++);
+    dup.requestedAt=new Date().toISOString();sentRequest=dup;
+  }else sentRequest=createDemoRequest(f);
+  setNote("");render();return false;}
+async function submitLogin(ev){ev.preventDefault();
+  enforceExpiry();
+  var id=val("l-id").toUpperCase(),contact=val("l-contact"),pw=val("l-password");
+  var t=DB.tenants.filter(function(x){return x.consumerId===id;})[0];
+  if(!t){formError(ev,"Consumer ID nahi mili. Demo request bheji hai to wahi ID likho jo request ke baad mili thi (maslan: DST-1001).");return false;}
+  var contactOk=t.whatsapp===contact||t.email.toLowerCase()===contact.toLowerCase();
+  if(!contactOk){formError(ev,"WhatsApp/email is Consumer ID se match nahi karta — wahi number ya email likho jo demo request mein diya tha.");return false;}
+  if(t.status==="pending"){
+    formError(ev,"Aapki demo request abhi Pending Approval hai — owner approve karega tab hi apne password se login khulega. Demo abhi start nahi hua.");
+    return false;}
+  if(t.status==="rejected"){
+    formError(ev,"Aapki demo request approve nahi hui, is liye login band hai. Owner se WhatsApp par rabta karein.");
+    return false;}
+  var pwOk=false;
+  try{pwOk=t.passwordChosen?await verifyPwHash(pw,t.password):(!!t.password&&t.password===pw);}
+  catch(e){formError(ev,"Login check nahi ho saka — page dobara khol kar try karo.");return false;}
+  if(!pwOk){
+    formError(ev,"Password ghalat hai — eye button daba kar password dekh lo ke sahi likha hai ya nahi, phir dobara try karo.");return false;}
+  setNote("");openPortal(t.id,false);return false;}
+
+/* ============ Super Admin ============ */
+function goSuper(){screen={kind:"super"};setNote("");render();}
+function goLanding(){screen={kind:"landing"};setNote("");render();}
+function superLogout(){superAuthed=false;screen={kind:"landing"};
+  setNote("Super Admin logout ho gaya — ab password ke baghair Super Admin nahi khulega.");render();}
+var LOCK_SVG='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.6" fill="currentColor" stroke="none"/></svg>';
+function pwField(label,id,autocomplete,placeholder){
+  return field(label,'<div class="pw-wrap"><input class="input" id="'+id+'" type="password" aria-label="'+esc(label)+'" autocomplete="'
+    +autocomplete+'" placeholder="'+placeholder+'" required>'
+    +'<button type="button" class="pw-eye" aria-label="Password dikhao" aria-pressed="false" title="Password dikhao" onclick="togglePw(\''+id+'\',this)">'+EYE_SVG+'</button></div>');
+}
+function pwProblem(pw){
+  if(pw.length<8)return "Password bohat chhota hai — kam se kam 8 characters ka rakho, aur us mein letter + number dono hon (maslan: distrobill123).";
+  if(!/[a-zA-Z]/.test(pw)||!/[0-9]/.test(pw))
+    return "Password mein letter aur number dono lazmi hain — sirf "+(/^[0-9]+$/.test(pw)?"numbers":"letters")
+      +" wala password nahi chalega. 8+ characters rakho, maslan: distrobill123.";
+  return "";
+}
+function formError(ev,msg){
+  var form=ev&&ev.target;
+  if(!form||!form.querySelector){setNote(msg,true);render();return;}
+  setNote("");
+  var el=form.querySelector(".form-err");
+  if(!el){el=document.createElement("p");el.className="note-err form-err mt";
+    el.setAttribute("role","alert");
+    var btn=form.querySelector('button[type="submit"]');
+    if(btn)form.insertBefore(el,btn);else form.appendChild(el);}
+  el.textContent=msg;
+  el.scrollIntoView({block:"nearest"});
+}
+function renderSuperSetup(){
+  return '<main class="auth-wrap"><div class="auth-card">'
+    +'<div class="lock-badge">'+LOCK_SVG+'</div>'
+    +'<h1 class="xbold" style="font-size:1.5rem">Super Admin Password Banao</h1>'
+    +'<p class="small dim mt">Pehli dafa setup hai. Apna mazboot password banao — aindah Super Admin sirf isi password se khulega, har koi nahi dekh sakega. Password 8+ characters ka ho, letter + number dono hon, aur kahin note kar lo.</p>'
+    +noteHtml()
+    +'<form class="mt" onsubmit="return submitSuperSetup(event)">'
+    +pwField("Naya Super Admin password (8+ characters, letter + number)","sa-new","new-password","Maslan: distrobill123")
+    +'<div class="mt">'+pwField("Password dobara likho (confirm)","sa-confirm","new-password","Wahi password dobara")+'</div>'
+    +'<button type="submit" class="btn mt" style="width:100%">Password Banao</button></form>'
+    +'<button type="button" class="btn-ghost mt" style="width:100%" onclick="goLanding()">← Demo Page par wapas</button>'
+    +'</div></main>';
+}
+function renderSuperLogin(){
+  var remain=Math.ceil((superLockUntil-Date.now())/1000);
+  var locked=remain>0;
+  if(locked)setTimeout(function(){if(screen.kind==="super"&&!superAuthed)render();},remain*1000+300);
+  return '<main class="auth-wrap"><div class="auth-card">'
+    +'<div class="lock-badge">'+LOCK_SVG+'</div>'
+    +'<h1 class="xbold" style="font-size:1.5rem">Super Admin Login</h1>'
+    +'<p class="small dim mt">Yeh area sirf owner ke liye hai. Customer requests, approvals aur settings password ke baghair nahi dikhengi.</p>'
+    +noteHtml()
+    +(locked?'<p class="note-err mt" role="alert">Bohat zyada ghalat koshishain — login '+remain+' seconds ke liye lock hai.</p>':"")
+    +'<form class="mt" onsubmit="return submitSuperLogin(event)">'
+    +pwField("Super Admin password","sa-password","current-password","Apna password likho")
+    +'<button type="submit" class="btn mt" style="width:100%"'+(locked?" disabled":"")+'>Login Karo</button></form>'
+    +'<button type="button" class="btn-ghost mt" style="width:100%" onclick="goLanding()">← Demo Page par wapas</button>'
+    +'</div></main>';
+}
+async function submitSuperSetup(ev){ev.preventDefault();
+  if(superHash()){setNote("Password pehle se bana hua hai — login karo.",true);render();return false;}
+  var pw=val("sa-new"),cf=val("sa-confirm");
+  var pwErr=pwProblem(pw);
+  if(pwErr){formError(ev,pwErr);return false;}
+  if(pw!==cf){formError(ev,"Dono password match nahi karte — upar wala password aur confirm wala password bilkul ek jaisa likho. Eye button se dono dekh kar check kar lo.");return false;}
+  try{
+    localStorage.setItem(SUPER_KEY,await makePwHash(pw));
+    superAuthed=false;superFails=0;superLockUntil=0;saveLock();
+    setNote("Super Admin password ban gaya hai. Ab wahi password likh kar login karo.");
+  }catch(e){formError(ev,"Is browser mein password save nahi ho saka — page ko normal browser tab mein khol kar dobara try karo.");return false;}
+  render();return false;
+}
+async function submitSuperLogin(ev){ev.preventDefault();
+  if(Date.now()<superLockUntil){
+    setNote("Login abhi lock hai — thodi dair baad try karo.",true);render();return false;}
+  try{
+    if(await verifyPwHash(val("sa-password"),superHash())){
+      superAuthed=true;superFails=0;superLockUntil=0;saveLock();
+      setNote("Super Admin login ho gaya.");
+    }else{
+      superFails++;
+      if(superFails>=5){superLockUntil=Date.now()+30000;superFails=0;
+        setNote("Password ghalat hai. 5 ghalat koshishon ki wajah se login 30 seconds ke liye lock ho gaya hai.",true);}
+      else setNote("Super Admin password ghalat hai — eye button se dekh kar check karo ke sahi likha tha ya nahi. "+(5-superFails)+" koshish"+(5-superFails===1?"":"ain")+" baqi hain.",true);
+      saveLock();
+    }
+  }catch(e){setNote("Login check nahi ho saka — page dobara khol kar try karo.",true);}
+  render();return false;
+}
+async function submitChangeSuperPassword(ev){ev.preventDefault();
+  if(!requireSuper())return false;
+  var cur=val("sa-current"),nw=val("sa-change-new"),cf=val("sa-change-confirm");
+  var pwErr=pwProblem(nw);
+  if(pwErr){formError(ev,"Naya password theek nahi hai. "+pwErr);return false;}
+  if(nw!==cf){formError(ev,"Naya password aur confirm password match nahi karte — dono bilkul ek jaisa likho. Eye button se dekh kar check kar lo.");return false;}
+  try{
+    if(!(await verifyPwHash(cur,superHash()))){
+      formError(ev,"Purana password ghalat hai — password change nahi hua. Wahi password likho jis se Super Admin login kiya tha.");return false;}
+    localStorage.setItem(SUPER_KEY,await makePwHash(nw));
+    setNote("Super Admin password change ho gaya. Agli dafa naye password se login hoga.");
+  }catch(e){formError(ev,"Password change save nahi ho saka — page dobara khol kar try karo.");return false;}
+  render();return false;
+}
+function openPortal(id,fromSuper){
+  enforceExpiry();
+  if(fromSuper&&!superAuthed){screen={kind:"super"};
+    setNote("Pehle Super Admin login karo.",true);render();return;}
+  var t=DB.tenants.filter(function(x){return x.id===id;})[0];
+  if(t&&(t.status==="pending"||t.status==="rejected")){
+    setNote(t.status==="pending"
+      ?"Yeh demo request abhi Pending Approval hai — pehle Super Admin se approve karo, phir 3-day demo khulega."
+      :"Yeh demo request reject ho chuki hai — approve kiye baghair portal nahi khulega.",true);
+    screen={kind:fromSuper?"super":"landing"};render();return;}
+  screen={kind:"portal",tenantId:id,fromSuper:!!fromSuper};
+  tab="dashboard";draft=null;setNote("");render();}
+function pendingSubs(){var out=[];
+  DB.tenants.forEach(function(t){tdata(t.id).subscriptionPayments.forEach(function(p){
+    if(p.status==="pending")out.push({t:t,p:p});});});
+  return out;}
+function renderSuper(){
+  if(!superHash())return renderSuperSetup();
+  if(!superAuthed)return renderSuperLogin();
+  enforceExpiry();
+  var s=DB.settings,pending=pendingSubs(),demoRequests=DB.tenants.filter(function(t){return t.status==="pending";});
+  var stats=[["Total Businesses",DB.tenants.length],
+    ["Demo Requests Pending",demoRequests.length],
+    ["Demo par",DB.tenants.filter(function(t){return t.status==="demo";}).length],
+    ["Active (paid)",DB.tenants.filter(function(t){return t.status==="active";}).length],
+    ["Blocked",DB.tenants.filter(function(t){return t.status==="blocked";}).length],
+    ["Monthly Revenue",rs(DB.tenants.filter(function(t){return t.status==="active";})
+      .reduce(function(a,t){return a+t.planPrice;},0))]];
+  var shown=DB.tenants.filter(function(t){
+    return (superFilter==="all"?t.status!=="pending":t.status===superFilter)&&
+      (t.businessName+" "+t.ownerName+" "+t.consumerId+" "+t.whatsapp+" "+t.city)
+        .toLowerCase().indexOf(superSearch.toLowerCase())>-1;});
+  var h='<main class="wrap">'
+    +'<header class="row" style="padding:1rem 0"><h1 class="xbold" style="font-size:1.5rem">Super Admin</h1>'
+    +'<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn-ghost" onclick="goLanding()">← Demo Page</button>'
+    +'<button type="button" class="btn-danger" onclick="superLogout()">Logout</button></div></header>'
+    +noteHtml()
+    +'<div class="grid stats2 g6 mt">'
+    +stats.map(function(x){return '<div class="card"><p class="xs bold dim">'+x[0]+'</p>'
+      +'<p class="xbold num" style="margin-top:.25rem;font-size:1.25rem">'+x[1]+'</p></div>';}).join("")
+    +'</div>';
+  if(demoRequests.length){
+    h+='<section class="card warn mt2"><h2 class="sec">Demo Requests — Approval Pending ('+demoRequests.length+')</h2>'
+      +'<p class="small dim">In ko demo dena hai ya nahi, yahan se decide karo. Approve karte hi usi waqt se 3-day demo start hoga aur customer apne banaye hue password se login kar sakega — WhatsApp se usay bata dena. 3 din pore hotay hi account khud auto-block ho jayega.</p>'
+      +'<div class="grid mt">'+demoRequests.map(function(t){
+        return '<div class="row" style="border:1px solid var(--border);border-radius:.75rem;padding:.75rem;align-items:flex-start">'
+        +'<div class="small"><p><strong style="font-size:1rem">'+esc(t.ownerName)+'</strong> '+badge(t.status)+'</p>'
+        +'<p>WhatsApp: '+esc(t.whatsapp)+' • Email: '+esc(t.email)+'</p>'
+        +'<p class="dim">Company: '+(t.companyName?esc(t.companyName):"nahi likha")
+        +' • Location: '+(t.city?esc(t.city):"nahi likha")+'</p>'
+        +(t.requestedAt?'<p class="xs dim">Request: '+new Date(t.requestedAt).toLocaleString()+'</p>':"")+'</div>'
+        +'<div style="display:flex;gap:.5rem;flex-wrap:wrap">'
+        +'<button type="button" class="btn" onclick="approveDemo('+t.id+')">Approve — 3 din demo do</button>'
+        +'<button type="button" class="btn-danger" onclick="rejectDemo('+t.id+')">Reject — demo na do</button>'
+        +'<a class="btn-wa" target="_blank" rel="noreferrer" href="'
+        +waLink(t.whatsapp,"Assalam-o-Alaikum "+t.ownerName+", aapki DistroBill demo request mil gayi hai.")
+        +'">WhatsApp</a>'
+        +'</div></div>';}).join("")+'</div></section>';
+  }
+  if(pending.length){
+    h+='<section class="card warn mt2"><h2 class="sec">Pending Subscription Payments ('+pending.length+')</h2>'
+      +'<div class="grid mt">'+pending.map(function(x){
+        return '<div class="row" style="border:1px solid var(--border);border-radius:.75rem;padding:.75rem">'
+        +'<div class="small"><p><strong>'+esc(x.t.businessName)+'</strong> <span class="dim">('+esc(x.t.consumerId)+')</span></p>'
+        +'<p class="num">'+rs(x.p.amount)+' via <strong>'+esc(METHOD[x.p.method]||x.p.method)+'</strong> • Ref: '+esc(x.p.reference)
+        +(x.p.note?" • "+esc(x.p.note):"")+'</p>'
+        +'<p class="xs dim">'+new Date(x.p.createdAt).toLocaleString()+'</p></div>'
+        +'<div style="display:flex;gap:.5rem;flex-wrap:wrap">'
+        +'<button type="button" class="btn" onclick="reviewSub('+x.t.id+','+x.p.id+',true)">Approve — 30 din active</button>'
+        +'<button type="button" class="btn-ghost" onclick="reviewSub('+x.t.id+','+x.p.id+',false)">Reject</button>'
+        +'</div></div>';}).join("")+'</div></section>';
+  }
+  h+='<div class="mt2" style="display:flex;flex-wrap:wrap;gap:.75rem">'
+    +'<input class="input" style="max-width:20rem" aria-label="Consumer ID ya naam search karo" placeholder="Consumer ID / naam search…" value="'+esc(superSearch)+'" oninput="superSearch=this.value;renderSuperList()">'
+    +'<select class="input" style="max-width:11rem" aria-label="Status filter" onchange="superFilter=this.value;render()">'
+    +[["all","Sab status"],["pending","Demo Requests"],["demo","Demo"],["active","Active"],["blocked","Blocked"],["rejected","Rejected"]].map(function(o){
+      return '<option value="'+o[0]+'"'+(superFilter===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("")
+    +'</select></div><div id="super-list" class="grid mt">'
+    +superListHtml(shown)+'</div>';
+  h+='<section class="card mt2"><h2 class="sec">Super Admin Password Change Karo</h2>'
+    +'<p class="small dim mb">Purana password likh kar naya password set karo (8+ characters, letter + number).</p>'
+    +'<form onsubmit="return submitChangeSuperPassword(event)"><div class="grid g3">'
+    +pwField("Purana password","sa-current","current-password","Purana password")
+    +pwField("Naya password (8+ characters, letter + number)","sa-change-new","new-password","Maslan: distrobill123")
+    +pwField("Naya password confirm","sa-change-confirm","new-password","Wahi dobara")
+    +'</div><button type="submit" class="btn mt">Password Change Karo</button></form></section>';
+  h+='<section class="card mt2"><h2 class="sec">Owner Settings &amp; Payment Methods</h2>'
+    +'<p class="small dim mb">Yeh payment accounts customer ko uske portal mein nazar ayenge — wo isi par monthly payment bhejega.</p>'
+    +'<div class="grid g2" style="grid-template-columns:1fr" id="settings-grid">'
+    +'<div class="grid g3">'
+    +field("Apna WhatsApp number",'<input class="input" id="s-ownerWhatsapp" value="'+esc(s.ownerWhatsapp)+'" placeholder="0300-1234567">')
+    +field("Apna email",'<input class="input" id="s-ownerEmail" value="'+esc(s.ownerEmail)+'" placeholder="you@example.com">')
+    +field("Monthly price (Rs)",'<input class="input" id="s-planPrice" type="number" value="'+s.planPrice+'">')
+    +field("JazzCash account title",'<input class="input" id="s-jazzcashTitle" value="'+esc(s.jazzcashTitle)+'" placeholder="Moiz Rehman">')
+    +field("JazzCash number",'<input class="input" id="s-jazzcashNumber" value="'+esc(s.jazzcashNumber)+'" placeholder="0300-1234567">')
+    +field("Easypaisa account title",'<input class="input" id="s-easypaisaTitle" value="'+esc(s.easypaisaTitle)+'" placeholder="Moiz Rehman">')
+    +field("Easypaisa number",'<input class="input" id="s-easypaisaNumber" value="'+esc(s.easypaisaNumber)+'" placeholder="0345-1234567">')
+    +field("Bank ka naam",'<input class="input" id="s-bankName" value="'+esc(s.bankName)+'" placeholder="Meezan Bank">')
+    +field("Bank account title",'<input class="input" id="s-bankTitle" value="'+esc(s.bankTitle)+'" placeholder="Moiz Rehman">')
+    +field("Bank account / IBAN",'<input class="input" id="s-bankAccount" value="'+esc(s.bankAccount)+'" placeholder="PK00MEZN0000000000000000">')
+    +'</div></div>'
+    +'<button type="button" class="btn mt" onclick="saveSettings()">Settings Save Karo</button></section>';
+  h+='<section class="card mt"><h2 class="sec">Data Backup / Restore</h2>'
+    +'<p class="small dim mb">Saara customer data ek JSON file mein download karo, aur jab chaho wapas restore kar lo. Super Admin password is backup mein shamil nahi hota.</p>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:.5rem">'
+    +'<button type="button" class="btn" onclick="exportData()">Backup Download Karo</button>'
+    +'<label class="btn-ghost" style="display:inline-flex;align-items:center">Restore Karo'
+    +'<input type="file" accept="application/json,.json" style="display:none" onchange="importData(event)"></label>'
+    +'</div></section></main>';
+  return h;
+}
+function superListHtml(shown){
+  if(!shown.length)return '<p class="card" style="text-align:center" ><span class="dim">'
+    +(DB.tenants.length===0
+      ?"Abhi koi business nahi hai. Customer demo page se naam, number aur email bhejega to uski request upar approval ke liye ayegi."
+      :"Is search/filter mein koi business nahi.")
+    +'</span></p>';
+  return shown.map(function(t){
+    var when=t.status==="pending"?"Demo request — Pending Approval (login band hai)"
+      :t.status==="rejected"?"Demo request reject kar di gayi (login band hai)"
+      :t.status==="demo"?"3-day demo: "+daysLeft(t.demoEndsAt)+" • khatam "+fmtDateTime(t.demoEndsAt)+" — phir auto-block"
+      :t.status==="active"?"Paid until: "+fmtDateTime(t.paidUntil)+" ("+daysLeft(t.paidUntil)+")"
+      :t.blockedReason==="demo_expired"?"3-day demo khatam ("+fmtDateTime(t.demoEndsAt)+") — auto-block hai"
+      :t.blockedReason==="subscription_expired"?"Subscription khatam — auto-block hai"
+      :"Block hai — login band hai";
+    var waMsg=t.status==="pending"
+        ?"Assalam-o-Alaikum "+t.ownerName+", aapki DistroBill demo request ("+t.consumerId+") mil gayi hai. Approve honay par apne banaye hue password se login karke 3-day demo start kar sakenge."
+      :t.status==="rejected"
+        ?"Assalam-o-Alaikum "+t.ownerName+", DistroBill demo ke baray mein rabta kar raha hun."
+      :t.status==="demo"
+        ?"Assalam-o-Alaikum "+t.ownerName+", aapka DistroBill demo approve ho gaya hai. Consumer ID: "+t.consumerId
+          +(t.passwordChosen?" — apne banaye hue password se login karke":" Password: "+t.password+" — login karke")
+          +" 3-day free demo start karein. Demo "+fmtDateTime(t.demoEndsAt)+" par khatam ho kar auto-block ho jayega. Monthly "+rs(t.planPrice)+" hai."
+        :"Assalam-o-Alaikum "+t.ownerName+", DistroBill ("+t.consumerId+") kaisa chal raha hai? Monthly "
+          +rs(t.planPrice)+" hai — JazzCash/Easypaisa/bank se payment kar sakte hain.";
+    var delBtn=confirmDelete===t.id
+      ?'<button type="button" class="btn-danger-solid" onclick="deleteTenant('+t.id+')">Pakka delete?</button>'
+      :'<button type="button" class="btn-ghost" onclick="confirmDelete='+t.id+';render()">Delete</button>';
+    var buttons;
+    if(t.status==="pending"){
+      buttons='<button type="button" class="btn" onclick="approveDemo('+t.id+')">Approve — 3 din demo do</button>'
+        +'<button type="button" class="btn-danger" onclick="rejectDemo('+t.id+')">Reject — demo na do</button>'+delBtn;
+    }else if(t.status==="rejected"){
+      buttons='<button type="button" class="btn" onclick="approveDemo('+t.id+')">Approve — demo do</button>'+delBtn;
+    }else{
+      buttons='<button type="button" class="btn" onclick="openPortal('+t.id+',true)">Portal kholo</button>'
+        +'<button type="button" class="btn-ghost" onclick="tenantControl('+t.id+',\'markPaid\')">Payment mili — 30 din</button>'
+        +'<button type="button" class="btn-ghost" onclick="tenantControl('+t.id+',\'extendDemo\')">Demo +3 din</button>'
+        +(t.status==="blocked"
+          ?'<button type="button" class="btn-ghost" onclick="tenantControl('+t.id+',\'unblock\')">Unblock — 3 din demo</button>'
+          :'<button type="button" class="btn-danger" onclick="tenantControl('+t.id+',\'block\')">Block</button>')
+        +delBtn;
+    }
+    return '<div class="card"><div class="row" style="align-items:flex-start"><div>'
+      +'<p class="xbold" style="font-size:1.125rem">'+esc(t.businessName)+' '+badge(t.status)+'</p>'
+      +'<p class="small dim">'+esc(t.consumerId)
+      +(t.companyName?" • "+esc(t.ownerName):"")
+      +(t.status!=="pending"&&t.status!=="rejected"?" • "+esc(t.category):"")
+      +(t.city?" • "+esc(t.city):"")
+      +'<br>WhatsApp: '+esc(t.whatsapp)+' • '+esc(t.email)
+      +(t.status==="demo"?(t.passwordChosen?'<br>Login password customer ne khud banaya hai'
+        :t.password?'<br>Login password: <strong>'+esc(t.password)+'</strong> (customer ko bhejo)':""):"")
+      +'<br>'+when+' • '+rs(t.planPrice)+'/month</p></div>'
+      +'<a class="btn-wa" target="_blank" rel="noreferrer" href="'+waLink(t.whatsapp,waMsg)+'">WhatsApp</a></div>'
+      +'<div class="mt" style="display:flex;flex-wrap:wrap;gap:.5rem">'+buttons+'</div></div>';
+  }).join("");
+}
+function renderSuperList(){
+  var shown=DB.tenants.filter(function(t){
+    return (superFilter==="all"?t.status!=="pending":t.status===superFilter)&&
+      (t.businessName+" "+t.ownerName+" "+t.consumerId+" "+t.whatsapp+" "+t.city)
+        .toLowerCase().indexOf(superSearch.toLowerCase())>-1;});
+  document.getElementById("super-list").innerHTML=superListHtml(shown);
+}
+function tenantControl(id,action){
+  if(!requireSuper())return;
+  var t=DB.tenants.filter(function(x){return x.id===id;})[0];if(!t)return;
+  if(action==="block"){t.status="blocked";t.blockedReason="manual";
+    setNote(t.businessName+" block kar diya — customer login band hai.");}
+  if(action==="unblock"){
+    t.blockedReason="";
+    if(t.paidUntil&&new Date(t.paidUntil)>new Date()){t.status="active";
+      setNote(t.businessName+" unblock ho gaya — paid account active hai.");}
+    else{t.status="demo";
+      if(!t.demoEndsAt||new Date(t.demoEndsAt)<=new Date()){
+        t.demoStartedAt=new Date().toISOString();
+        t.demoEndsAt=new Date(Date.now()+3*86400000).toISOString();}
+      setNote(t.businessName+" unblock ho gaya — demo "+fmtDateTime(t.demoEndsAt)+" tak chalu hai.");}
+  }
+  if(action==="markPaid"){t.status="active";t.blockedReason="";
+    t.paidUntil=new Date(Date.now()+30*86400000).toISOString();
+    log(id,"Monthly payment "+rs(t.planPrice)+" received — 30 din active");
+    setNote(t.businessName+" 30 din ke liye active ho gaya (paid until "+fmtDateTime(t.paidUntil)+").");}
+  if(action==="extendDemo"){if(t.status!=="active")t.status="demo";
+    t.blockedReason="";
+    var base=t.demoEndsAt&&new Date(t.demoEndsAt)>new Date()?new Date(t.demoEndsAt).getTime():Date.now();
+    t.demoEndsAt=new Date(base+3*86400000).toISOString();
+    setNote(t.businessName+" ka demo 3 din barha diya — ab khatam "+fmtDateTime(t.demoEndsAt)+".");}
+  render();
+}
+function reviewSub(tid,pid,approve){
+  if(!requireSuper())return;
+  var d=tdata(tid),p=d.subscriptionPayments.filter(function(x){return x.id===pid;})[0];
+  var t=DB.tenants.filter(function(x){return x.id===tid;})[0];
+  if(!p||!t)return;
+  p.status=approve?"approved":"rejected";
+  if(approve){t.status="active";t.blockedReason="";t.paidUntil=new Date(Date.now()+30*86400000).toISOString();
+    log(tid,"Subscription payment approve — account 30 din active");}
+  setNote(approve?"Payment approve — account 30 din active.":"Payment reject kar di.");render();
+}
+function deleteTenant(id){
+  if(!requireSuper())return;
+  DB.tenants=DB.tenants.filter(function(t){return t.id!==id;});
+  delete DB.data[id];confirmDelete=null;setNote("Business delete ho gayi.");render();
+}
+function saveSettings(){
+  if(!requireSuper())return;
+  ["ownerWhatsapp","ownerEmail","jazzcashTitle","jazzcashNumber","easypaisaTitle",
+   "easypaisaNumber","bankName","bankTitle","bankAccount"].forEach(function(k){
+    DB.settings[k]=val("s-"+k);});
+  DB.settings.planPrice=Number(val("s-planPrice"))||0;
+  setNote("Settings save ho gayi — payment methods customer ko nazar ayenge.");render();
+}
+function exportData(){
+  if(!requireSuper())return;
+  var blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="distrobill-backup-"+dateStr(0)+".json";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+function importData(ev){
+  if(!requireSuper())return;
+  var f=ev.target.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){try{
+      var obj=JSON.parse(r.result);
+      if(!obj.settings||!Array.isArray(obj.tenants)||!obj.data)throw new Error("bad");
+      var def=DB.settings;DB=obj;DB.settings=Object.assign({},def,obj.settings);
+      if(!DB.nextTenantId)DB.nextTenantId=DB.tenants.length+1;
+      if(!DB.nextConsumer)DB.nextConsumer=1001+DB.tenants.length;
+      sentRequest=null;screen={kind:"super"};enforceExpiry();
+      setNote("Backup restore ho gaya — "+DB.tenants.length+" businesses load ho gayi.");
+    }catch(e){setNote("Yeh file sahi backup nahi hai.",true);}
+    render();};
+  r.readAsText(f);
+}
+/* ============ Portal ============ */
+var TABS=[["dashboard","Dashboard"],["invoices","Billing & Invoices"],["ledger","Udhaar Ledger"],
+  ["parties","Parties"],["inventory","Inventory & Stock"],["payments","Payments & Recovery"],
+  ["staff","Staff & Routes"],["subscription","Subscription & Payment"]];
+function setTab(t){tab=t;setNote("");render();}
+function renderPortal(){
+  var t=tenant(),s=DB.settings;
+  if(t.status==="pending"||t.status==="rejected"){
+    return '<main class="auth-wrap"><div class="auth-card" style="text-align:center">'
+      +'<div class="lock-badge" style="margin:0 auto 1rem">'+LOCK_SVG+'</div>'
+      +'<h1 class="xbold" style="font-size:1.5rem">'
+      +(t.status==="pending"?"Demo request Pending Approval hai":"Demo request approve nahi hui")+'</h1>'
+      +'<p class="dim mt">'
+      +(t.status==="pending"
+        ?"Owner Super Admin se approve karega to apne banaye hue password se login khulega, aur usi waqt se 3-day demo chalu hoga. Tab tak portal band hai."
+        :"Owner ne demo approve nahi kiya, is liye portal band hai. Owner se rabta karke dobara request kar sakte hain.")+'</p>'
+      +'<div class="id-box mt"><p class="xs bold dim">Consumer ID</p>'
+      +'<p class="xbold num" style="font-size:1.25rem">'+esc(t.consumerId)+'</p></div>'
+      +(s.ownerWhatsapp?'<a class="btn-wa mt" style="width:100%" target="_blank" rel="noreferrer" href="'
+        +waLink(s.ownerWhatsapp,"Assalam-o-Alaikum, meri DistroBill demo request ("+t.consumerId+", "+t.ownerName+", "+t.whatsapp+") ke baray mein poochna tha.")
+        +'">Owner ko WhatsApp karo</a>':"")
+      +'<button type="button" class="btn-ghost mt" style="width:100%" onclick="goLanding()">← Wapas</button>'
+      +'</div></main>';
+  }
+  if(t.status==="blocked"&&!screen.fromSuper){
+    var demoDone=t.blockedReason==="demo_expired";
+    var payMethods=[
+      ["JazzCash",s.jazzcashTitle,s.jazzcashNumber],
+      ["Easypaisa",s.easypaisaTitle,s.easypaisaNumber],
+      [s.bankName||"Bank Transfer",s.bankTitle,s.bankAccount]
+    ].filter(function(m){return m[2];});
+    return '<main class="auth-wrap"><div class="auth-card" style="text-align:center">'
+      +'<div class="lock-badge" style="margin:0 auto 1rem;background:var(--red)">'+LOCK_SVG+'</div>'
+      +'<h1 class="xbold" style="font-size:1.5rem">'
+      +(demoDone?"3-day demo khatam — account block hai"
+        :t.blockedReason==="subscription_expired"?"Subscription khatam — account block hai"
+        :esc(t.businessName)+" — account block hai")+'</h1>'
+      +'<p class="dim mt">'
+      +(demoDone?"Aapka 3-day free demo "+fmtDateTime(t.demoEndsAt)+" par pore ho gaya, is liye portal auto-block ho gaya hai. "
+        :"Portal abhi band hai. ")
+      +'Monthly <strong>'+rs(t.planPrice)+' / month</strong> payment karne par owner account 30 din ke liye active kar dega.</p>'
+      +'<div class="id-box mt"><p class="xs bold dim">Consumer ID</p>'
+      +'<p class="xbold num" style="font-size:1.25rem">'+esc(t.consumerId)+'</p>'
+      +'<p class="xs dim">'+esc(t.businessName)+'</p></div>'
+      +(payMethods.length
+        ?'<div class="grid mt" style="text-align:left">'+payMethods.map(function(m){
+            return '<div style="border:1px solid var(--border);border-radius:.75rem;padding:.75rem">'
+              +'<p class="bold">'+esc(m[0])+'</p>'
+              +(m[1]?'<p class="small">Title: <strong>'+esc(m[1])+'</strong></p>':"")
+              +'<p class="small num" style="word-break:break-all">'+esc(m[2])+'</p></div>';}).join("")+'</div>'
+        :'<p class="note-warn mt">Payment account details ke liye owner se WhatsApp par rabta karo.</p>')
+      +(s.ownerWhatsapp?'<a class="btn-wa mt" style="width:100%" target="_blank" rel="noreferrer" href="'
+        +waLink(s.ownerWhatsapp,"Assalam-o-Alaikum, mera DistroBill account "+t.consumerId+" ("+t.businessName+") "
+          +(demoDone?"3-day demo khatam honay par block ho gaya hai":"block hai")
+          +". Monthly "+rs(t.planPrice)+" payment karni hai, account active kar dein.")
+        +'">Owner ko WhatsApp par payment batao</a>':"")
+      +'<button type="button" class="btn-ghost mt" style="width:100%" onclick="goLanding()">← Logout / Wapas</button>'
+      +'</div></main>';
+  }
+  var udhaar=totalUdhaar(t.id);
+  var expired=!screen.fromSuper&&((t.status==="demo"&&t.demoEndsAt&&new Date(t.demoEndsAt)<new Date())
+    ||(t.status==="active"&&t.paidUntil&&new Date(t.paidUntil)<new Date()));
+  var body="";
+  if(tab==="dashboard")body=tabDashboard(t);
+  else if(tab==="invoices")body=tabInvoices(t);
+  else if(tab==="ledger")body=tabLedger(t);
+  else if(tab==="parties")body=tabParties(t);
+  else if(tab==="inventory")body=tabInventory(t);
+  else if(tab==="payments")body=tabPayments(t);
+  else if(tab==="staff")body=tabStaff(t);
+  else if(tab==="subscription")body=tabSubscription(t);
+  return '<div class="wrap-wide portal">'
+    +'<aside class="side"><p class="xbold" style="font-size:1.125rem">DistroBill <span style="opacity:.8">Pakistan</span></p>'
+    +'<p class="xs" style="opacity:.8;margin-top:.25rem">Billing • Udhaar • Recovery</p>'
+    +'<div style="margin-top:1.25rem;border-radius:.75rem;background:rgba(255,255,255,.1);padding:.75rem">'
+    +'<p class="bold">'+esc(t.businessName)+'</p>'
+    +'<p class="xs" style="opacity:.8">'+esc(t.consumerId)+' • '+esc(t.category)+(t.city?" • "+esc(t.city):"")+'</p>'
+    +(t.ntn?'<p class="xs" style="opacity:.8">NTN: '+esc(t.ntn)+'</p>':"")+'</div>'
+    +'<nav>'+TABS.map(function(x){
+      return '<button type="button" class="'+(tab===x[0]?"on":"")+'" onclick="setTab(\''+x[0]+'\')">'
+        +x[1]+(x[0]==="ledger"&&udhaar>0?" • "+rs(udhaar):"")+'</button>';}).join("")+'</nav>'
+    +'<div style="margin-top:auto"><p class="small bold">'+esc(t.ownerName)+'</p>'
+    +'<p class="xs" style="opacity:.8">'+(screen.fromSuper?"Super Admin mode":"Owner / Admin")+'</p>'
+    +'<button type="button" class="mt" style="width:100%;border:0;border-radius:.75rem;background:rgba(255,255,255,.15);color:#fff;padding:.5rem .75rem;font-size:.875rem;font-weight:700" onclick="'
+    +(screen.fromSuper?"goSuper()":"goLanding()")+'">'+(screen.fromSuper?"← Super Admin":"Logout")+'</button></div></aside>'
+    +'<main class="portal-main"><header class="row" style="align-items:flex-start"><div>'
+    +'<h1 class="xbold" style="font-size:1.5rem">Assalam-o-Alaikum, '+esc(t.ownerName.split(" ")[0])+'</h1>'
+    +'<p class="small dim">'+esc(t.businessName)+' • '+esc(t.consumerId)+' '+badge(t.status)
+    +(t.status==="demo"?" • 3-day demo "+daysLeft(t.demoEndsAt)+" (khatam "+fmtDateTime(t.demoEndsAt)+")":"")
+    +(t.status==="active"?" • Paid "+daysLeft(t.paidUntil):"")
+    +(screen.fromSuper?" • <strong>Super Admin mode</strong>":"")+'</p></div>'
+    +'<div class="only-sm"><button type="button" class="btn-ghost" onclick="'
+    +(screen.fromSuper?"goSuper()":"goLanding()")+'">'+(screen.fromSuper?"← Super Admin":"Logout")+'</button></div>'
+    +'<button type="button" class="btn only-lg" onclick="setTab(\'invoices\')">+ New Invoice</button></header>'
+    +'<nav class="tabs" aria-label="Portal sections">'+TABS.map(function(x){
+      return '<button type="button" class="'+(tab===x[0]?"on":"")+'" onclick="setTab(\''+x[0]+'\')">'+x[1]+'</button>';
+    }).join("")+'</nav>'
+    +(expired?'<p role="alert" class="note-warn mt">'
+      +(t.status==="demo"?"3-day demo khatam ho gaya hai.":"Monthly subscription khatam ho gayi hai.")
+      +' <button type="button" class="link-btn" style="color:inherit;text-decoration:underline;font-weight:800" onclick="setTab(\'subscription\')">Subscription tab se payment karo</button>'
+      +' — approve hotay hi sab features dobara chalu ho jayenge.</p>':"")
+    +noteHtml()+body+'</main></div>';
+}
+
+function tabDashboard(t){
+  var d=tdata(t.id),b=balances(t.id);
+  var totalSales=d.invoices.reduce(function(a,i){return a+i.total;},0);
+  var collections=d.payments.reduce(function(a,p){return a+p.amount;},0);
+  var udhaar=totalUdhaar(t.id);
+  var overdue=d.parties.filter(function(p){return (b[p.id]||0)>0;});
+  var fbrV=d.invoices.filter(function(i){return i.fbrStatus==="verified";}).length;
+  var low=d.products.filter(function(p){return p.stock<=p.reorderLevel;});
+  var top=d.parties.slice().sort(function(a,c){return (b[c.id]||0)-(b[a.id]||0);})
+    .filter(function(p){return (b[p.id]||0)>0;}).slice(0,5);
+  var buckets=[0,0,0,0],today=Date.now();
+  d.invoices.forEach(function(inv){
+    var unpaid=inv.total-inv.paid;if(unpaid<=0||!inv.dueDate)return;
+    var od=Math.floor((today-new Date(inv.dueDate+"T00:00:00").getTime())/86400000);
+    var idx=od<=15?0:od<=30?1:od<=60?2:3;buckets[idx]+=unpaid;});
+  d.parties.forEach(function(p){if(p.openingBalance>0)buckets[2]+=p.openingBalance;});
+  var max=Math.max.apply(null,[1].concat(buckets));
+  var labels=["0–15 din","16–30 din","31–60 din","60+ din"];
+  var colors=["#0a7a42","#eab308","#f97316","#dc2626"];
+  var stats=[["Total Sales",rs(totalSales),d.invoices.length+" invoices"],
+    ["Total Udhaar Outstanding",rs(udhaar),overdue.length+" parties par baqi"],
+    ["Collections Received",rs(collections),d.payments.length+" payments"],
+    ["FBR Verified Invoices",fbrV+" / "+d.invoices.length,"IRN record ke saath"]];
+  var h='<div class="grid mt" style="gap:1rem"><div class="grid stats2 stats4">'
+    +stats.map(function(x){return '<div class="card"><p class="xs bold dim">'+x[0]+'</p>'
+      +'<p class="xbold num" style="margin-top:.25rem;font-size:clamp(1.15rem,4vw,1.5rem)">'+x[1]+'</p>'
+      +'<p class="xs dim">'+x[2]+'</p></div>';}).join("")+'</div>'
+    +'<div class="grid g2" style="gap:1rem">'
+    +'<section class="card"><div class="row"><h2 class="bold">Udhaar Aging</h2>'
+    +'<button type="button" class="link-btn" onclick="setTab(\'ledger\')">Ledger kholo →</button></div>'
+    +'<div class="grid mt" style="gap:.5rem">'
+    +labels.map(function(l,i){return '<div class="small" style="display:flex;align-items:center;gap:.75rem">'
+      +'<span style="width:5rem;flex-shrink:0" class="bold">'+l+'</span>'
+      +'<div class="bar-track"><div class="bar-fill" style="width:'+Math.round(buckets[i]/max*100)+'%;background:'+colors[i]+'"></div></div>'
+      +'<span class="bold num" style="width:7rem;flex-shrink:0;text-align:right">'+rs(buckets[i])+'</span></div>';}).join("")
+    +'</div>'
+    +(buckets[2]+buckets[3]>0?'<p class="note-warn mt">'+rs(buckets[2]+buckets[3])
+      +' udhaar 30 din se zyada purana hai — recovery par focus karo.</p>':"")
+    +'</section>'
+    +'<section class="card"><div class="row"><h2 class="bold">Top Udhaar Parties</h2>'
+    +'<button type="button" class="link-btn" onclick="setTab(\'parties\')">Sab parties →</button></div>'
+    +'<div class="rows">'
+    +(top.length?top.map(function(p){
+      return '<div class="row"><div style="min-width:0"><p class="bold">'+esc(p.name)+'</p>'
+        +'<p class="xs dim">'+esc(p.area)+(p.area&&p.city?", ":"")+esc(p.city)+'</p></div>'
+        +'<p class="xbold num">'+rs(b[p.id]||0)+'</p>'
+        +(p.phone?'<a class="btn-ghost" style="padding:.375rem .625rem;font-size:.75rem" target="_blank" rel="noreferrer" href="'
+          +waLink(p.phone,"Assalam-o-Alaikum "+(p.ownerName||p.name)+", aapka udhaar balance "+rs(b[p.id]||0)+" baqi hai. Meharbani karke payment kar dein. Shukriya.")
+          +'">Remind</a>':"")+'</div>';}).join("")
+      :'<p class="small dim" style="padding:.75rem 0">Koi udhaar baqi nahi — sab clear!</p>')
+    +'</div></section></div>'
+    +'<section class="card"><div class="row"><h2 class="bold">Recent Invoices</h2>'
+    +'<button type="button" class="link-btn" onclick="setTab(\'invoices\')">Sab invoices →</button></div>'
+    +'<div class="rows">'
+    +(d.invoices.length?d.invoices.slice(0,6).map(function(inv){
+      return '<div class="row small"><div><p class="bold">'+esc(inv.invoiceNo)+' — '+esc(inv.partyName)+'</p>'
+        +'<p class="xs dim">'+new Date(inv.createdAt).toLocaleDateString()+' • Due: '+(inv.dueDate||"—")
+        +' • '+esc(FBR[inv.fbrStatus]||inv.fbrStatus)+(inv.irn?" • "+esc(inv.irn):"")+'</p></div>'
+        +'<div style="text-align:right"><p class="xbold num">'+rs(inv.total)+'</p>'
+        +'<p class="xs bold" style="color:'+(inv.paid>=inv.total?"#16a34a":"var(--amber)")+'">'
+        +(inv.paid>=inv.total?"Paid":"Udhaar "+rs(inv.total-inv.paid))+'</p></div></div>';}).join("")
+      :'<p class="small dim" style="padding:.75rem 0">Abhi koi invoice nahi. Billing tab se pehli invoice banao.</p>')
+    +'</div></section>';
+  if(low.length){
+    h+='<section class="card warn"><div class="row"><h2 class="bold">Low Stock Alert ('+low.length+')</h2>'
+      +'<button type="button" class="link-btn" onclick="setTab(\'inventory\')">Stock kholo →</button></div>'
+      +'<p class="small dim mt">'+low.map(function(p){return esc(p.name)+" ("+p.stock+" "+esc(p.unit)+")";}).join(" • ")+'</p></section>';
+  }
+  return h+'</div>';
+}
+
+/* ---- Invoices ---- */
+function newDraft(d){return {partyId:d.parties[0]?d.parties[0].id:0,
+  items:[{productId:0,name:"",qty:1,rate:0}],paid:0,method:"udhaar",dueDate:""};}
+function readDraft(){
+  if(!draft)return;
+  var p=document.getElementById("inv-party");if(p)draft.partyId=Number(p.value);
+  var due=document.getElementById("inv-due");if(due)draft.dueDate=due.value;
+  var paid=document.getElementById("inv-paid");if(paid)draft.paid=Number(paid.value)||0;
+  var m=document.getElementById("inv-method");if(m)draft.method=m.value;
+  draft.items.forEach(function(it,i){
+    var q=document.getElementById("inv-qty-"+i),r=document.getElementById("inv-rate-"+i);
+    if(q)it.qty=Number(q.value)||0;if(r)it.rate=Number(r.value)||0;});
+}
+function draftTotal(){return draft.items.reduce(function(a,i){return a+i.qty*i.rate;},0);}
+function pickProduct(idx,pid){
+  readDraft();var d=tdata(tenant().id);
+  var pr=d.products.filter(function(p){return p.id===Number(pid);})[0];
+  var it=draft.items[idx];it.productId=Number(pid);
+  if(pr){it.name=pr.name;it.rate=pr.salePrice;}else it.name="";
+  render();
+}
+function addItemRow(){readDraft();draft.items.push({productId:0,name:"",qty:1,rate:0});render();}
+function removeItemRow(i){readDraft();draft.items.splice(i,1);render();}
+function refreshInvoiceTotals(){readDraft();
+  var total=draftTotal();
+  var el=document.getElementById("inv-total");if(el)el.textContent=rs(total);
+  var rem=document.getElementById("inv-remaining");
+  if(rem)rem.innerHTML=draft.paid<total
+    ?'<p class="small bold" style="color:var(--amber);margin-top:.5rem">Baqi '+rs(total-draft.paid)
+      +' party ke udhaar ledger mein jayega.</p>':"";
+  var btn=document.getElementById("inv-submit");if(btn)btn.disabled=total<=0;
+}
+function submitInvoice(ev){ev.preventDefault();readDraft();
+  var t=tenant(),d=tdata(t.id);
+  var items=draft.items.filter(function(i){return i.name.trim()&&i.qty>0;});
+  var total=items.reduce(function(a,i){return a+i.qty*i.rate;},0);
+  if(!draft.partyId||total<=0){setNote("Party aur kam se kam ek item chuno.",true);render();return false;}
+  var party=d.parties.filter(function(p){return p.id===draft.partyId;})[0];
+  items.forEach(function(i){var pr=d.products.filter(function(p){return p.id===i.productId;})[0];
+    if(pr)pr.stock=Math.max(0,pr.stock-i.qty);});
+  var paid=Math.min(draft.paid,total);
+  var inv={id:d.seq.invoice,invoiceNo:"INV-"+(1000+d.seq.invoice),partyId:party.id,partyName:party.name,
+    items:items,total:total,paid:paid,paymentMethod:draft.method,dueDate:draft.dueDate,
+    fbrStatus:"not_submitted",irn:"",createdAt:new Date().toISOString()};
+  d.seq.invoice++;d.invoices.unshift(inv);
+  if(paid>0)d.payments.unshift({id:d.seq.payment++,partyId:party.id,partyName:party.name,amount:paid,
+    method:draft.method==="udhaar"?"cash":draft.method,reference:inv.invoiceNo,
+    note:"Invoice payment",createdAt:new Date().toISOString()});
+  log(t.id,inv.invoiceNo+" bani — "+party.name+" "+rs(total));
+  setNote(inv.invoiceNo+" ban gayi — "+rs(total)
+    +(paid<total?", udhaar "+rs(total-paid)+" ledger mein chala gaya.":", full paid."));
+  draft=newDraft(d);render();return false;
+}
+function saveFbr(invId){
+  var d=tdata(tenant().id);
+  var inv=d.invoices.filter(function(i){return i.id===invId;})[0];if(!inv)return;
+  inv.fbrStatus=document.getElementById("fbr-status-"+invId).value;
+  inv.irn=document.getElementById("fbr-irn-"+invId).value.trim();
+  log(tenant().id,inv.invoiceNo+" FBR status: "+(FBR[inv.fbrStatus]||inv.fbrStatus));
+  setNote("FBR status save ho gaya.");render();
+}
+function printInvoice(invId){
+  var t=tenant(),d=tdata(t.id);
+  var inv=d.invoices.filter(function(i){return i.id===invId;})[0];if(!inv)return;
+  var rows=inv.items.map(function(i){
+    return '<tr><td style="padding:.4rem;border-bottom:1px solid #ddd">'+esc(i.name)+'</td>'
+      +'<td style="padding:.4rem;border-bottom:1px solid #ddd;text-align:right">'+i.qty+'</td>'
+      +'<td style="padding:.4rem;border-bottom:1px solid #ddd;text-align:right">'+rs(i.rate)+'</td>'
+      +'<td style="padding:.4rem;border-bottom:1px solid #ddd;text-align:right">'+rs(i.qty*i.rate)+'</td></tr>';}).join("");
+  var html='<!doctype html><title>'+esc(inv.invoiceNo)+'</title>'
+    +'<body style="font-family:system-ui,sans-serif;max-width:640px;margin:2rem auto;color:#111">'
+    +'<h1 style="margin:0">'+esc(t.businessName)+'</h1>'
+    +'<p style="color:#555">'+esc(t.consumerId)+(t.city?" • "+esc(t.city):"")+'</p>'
+    +'<h2>'+esc(inv.invoiceNo)+' — '+esc(inv.partyName)+'</h2>'
+    +'<p>Date: '+new Date(inv.createdAt).toLocaleDateString()+' • Due: '+(inv.dueDate||"—")
+    +' • '+(FBR[inv.fbrStatus]||"")+(inv.irn?" • "+esc(inv.irn):"")+'</p>'
+    +'<table style="width:100%;border-collapse:collapse"><tr>'
+    +'<th style="text-align:left;padding:.4rem;border-bottom:2px solid #111">Item</th>'
+    +'<th style="text-align:right;padding:.4rem;border-bottom:2px solid #111">Qty</th>'
+    +'<th style="text-align:right;padding:.4rem;border-bottom:2px solid #111">Rate</th>'
+    +'<th style="text-align:right;padding:.4rem;border-bottom:2px solid #111">Amount</th></tr>'
+    +rows+'</table>'
+    +'<p style="text-align:right;font-size:1.1rem"><strong>Total: '+rs(inv.total)+'</strong><br>'
+    +'Paid: '+rs(inv.paid)+'<br>Udhaar baqi: '+rs(inv.total-inv.paid)+'</p></body>';
+  var blob=new Blob([html],{type:"text/html"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=inv.invoiceNo+"-"+inv.partyName.replace(/\s+/g,"-")+".html";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  setNote(inv.invoiceNo+" download ho gayi — file khol kar print kar sakte ho.");render();
+}
+function tabInvoices(t){
+  var d=tdata(t.id);
+  if(!draft)draft=newDraft(d);
+  var total=draftTotal();
+  var h='<div class="grid mt" style="gap:1rem">'
+    +'<form class="card" onsubmit="return submitInvoice(event)"><h2 class="sec">New Invoice</h2>'
+    +'<div class="grid g2 mt">'
+    +field("Party / Customer",'<select class="input" id="inv-party" onchange="readDraft()">'
+      +d.parties.map(function(p){return '<option value="'+p.id+'"'
+        +(draft.partyId===p.id?" selected":"")+'>'+esc(p.name)+(p.city?" — "+esc(p.city):"")+'</option>';}).join("")
+      +'</select>')
+    +field("Due date (udhaar wapas kab)",'<input class="input" id="inv-due" type="date" value="'+esc(draft.dueDate)+'">')
+    +'</div><div class="grid mt" style="gap:.5rem">'
+    +draft.items.map(function(it,idx){
+      return '<div class="item-row">'
+        +field(idx===0?"Product":"",'<select class="input" aria-label="Item '+(idx+1)+' product" onchange="pickProduct('+idx+',this.value)">'
+          +'<option value="0">— Product chuno —</option>'
+          +d.products.map(function(p){return '<option value="'+p.id+'"'
+            +(it.productId===p.id?" selected":"")+'>'+esc(p.name)+' (stock '+p.stock+')</option>';}).join("")
+          +'</select>')
+        +field(idx===0?"Qty":"",'<input class="input" id="inv-qty-'+idx+'" type="number" min="0" value="'+it.qty+'" oninput="refreshInvoiceTotals()">')
+        +field(idx===0?"Rate (Rs)":"",'<input class="input" id="inv-rate-'+idx+'" type="number" min="0" value="'+it.rate+'" oninput="refreshInvoiceTotals()">')
+        +'<button type="button" class="btn-ghost" aria-label="Item '+(idx+1)+' hatao" '
+        +(draft.items.length===1?"disabled":"")+' onclick="removeItemRow('+idx+')">✕</button></div>';
+    }).join("")
+    +'<div><button type="button" class="link-btn" onclick="addItemRow()">+ Aur item lagao</button></div></div>'
+    +'<div class="grid g3 mt">'
+    +'<div style="border-radius:.75rem;background:var(--bg);padding:.75rem">'
+    +'<p class="xs bold dim">Invoice Total</p><p class="xbold num" id="inv-total" style="font-size:1.25rem">'+rs(total)+'</p></div>'
+    +field("Abhi kitna paid (Rs)",'<input class="input" id="inv-paid" type="number" min="0" value="'+draft.paid+'" oninput="refreshInvoiceTotals()">')
+    +field("Payment method",'<select class="input" id="inv-method">'
+      +[["udhaar","Udhaar (baad mein)"],["cash","Cash"],["jazzcash","JazzCash"],["easypaisa","Easypaisa"],["bank","Bank Transfer"],["cheque","Cheque"]]
+        .map(function(o){return '<option value="'+o[0]+'"'+(draft.method===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("")
+      +'</select>')
+    +'</div><div id="inv-remaining">'
+    +(draft.paid<total?'<p class="small bold" style="color:var(--amber);margin-top:.5rem">Baqi '
+      +rs(total-draft.paid)+' party ke udhaar ledger mein jayega.</p>':"")
+    +'</div>'
+    +'<button type="submit" class="btn mt" id="inv-submit" '+(total<=0||!d.parties.length?"disabled":"")+'>Invoice Banao</button>'
+    +(!d.parties.length?'<p class="small mt" style="color:var(--red)">Pehle Parties tab se ek party add karo.</p>':"")
+    +'</form>'
+    +'<section class="card"><h2 class="bold">Invoices ('+d.invoices.length+')</h2><div class="rows">'
+    +(d.invoices.length?d.invoices.map(function(inv){
+      return '<div class="small"><div class="row" style="align-items:flex-start"><div>'
+        +'<p class="bold">'+esc(inv.invoiceNo)+' — '+esc(inv.partyName)+'</p>'
+        +'<p class="xs dim">'+new Date(inv.createdAt).toLocaleDateString()+' • Due '+(inv.dueDate||"—")
+        +' • '+esc(METHOD[inv.paymentMethod]||inv.paymentMethod)
+        +(inv.items.length?" • "+inv.items.map(function(l){return esc(l.name)+" ×"+l.qty;}).join(", "):"")
+        +'</p></div><div style="text-align:right"><p class="xbold num">'+rs(inv.total)+'</p>'
+        +'<p class="xs bold" style="color:'+(inv.paid>=inv.total?"#16a34a":"var(--amber)")+'">'
+        +(inv.paid>=inv.total?"Paid":"Paid "+rs(inv.paid)+" • Udhaar "+rs(inv.total-inv.paid))+'</p></div></div>'
+        +'<div class="mt" style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem">'
+        +'<select class="input" id="fbr-status-'+inv.id+'" style="max-width:11.9rem" aria-label="'+esc(inv.invoiceNo)+' FBR status">'
+        +[["not_submitted","FBR: Not submitted"],["submitted","FBR: Submitted"],["verified","FBR: Verified"]]
+          .map(function(o){return '<option value="'+o[0]+'"'+(inv.fbrStatus===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("")
+        +'</select>'
+        +'<input class="input" id="fbr-irn-'+inv.id+'" style="max-width:11.25rem" value="'+esc(inv.irn)+'" placeholder="IRN number" aria-label="'+esc(inv.invoiceNo)+' IRN number">'
+        +'<button type="button" class="btn-ghost" onclick="saveFbr('+inv.id+')">FBR Save</button>'
+        +'<button type="button" class="btn-ghost" onclick="printInvoice('+inv.id+')">Invoice Download</button>'
+        +'</div></div>';}).join("")
+      :'<p class="small dim" style="padding:.75rem 0">Abhi koi invoice nahi.</p>')
+    +'</div></section></div>';
+  return h;
+}
+/* ---- Ledger ---- */
+function submitRecovery(ev){ev.preventDefault();
+  var t=tenant(),d=tdata(t.id);
+  var partyId=Number(val("rec-party")),amount=Number(val("rec-amount"))||0;
+  var method=val("rec-method"),reference=val("rec-ref"),noteText=val("rec-note");
+  if(!partyId||amount<=0){setNote("Party aur amount likho.",true);render();return false;}
+  var party=d.parties.filter(function(p){return p.id===partyId;})[0];
+  d.payments.unshift({id:d.seq.payment++,partyId:party.id,partyName:party.name,amount:amount,
+    method:method,reference:reference,note:noteText,createdAt:new Date().toISOString()});
+  log(t.id,"Recovery "+rs(amount)+" — "+party.name+" ("+(METHOD[method]||method)+")");
+  setNote("Recovery "+rs(amount)+" record ho gayi ("+(METHOD[method]||method)+").");
+  render();return false;
+}
+function tabLedger(t){
+  var d=tdata(t.id),b=balances(t.id);
+  var sorted=d.parties.slice().sort(function(a,c){return (b[c.id]||0)-(b[a.id]||0);});
+  var udhaar=totalUdhaar(t.id);
+  return '<div class="grid mt" style="gap:1rem">'
+    +'<div class="banner-dark"><p class="small bold" style="opacity:.8">Total Udhaar Outstanding</p>'
+    +'<p class="xbold num" style="font-size:1.875rem">'+rs(udhaar)+'</p>'
+    +'<p class="small" style="opacity:.8">'+sorted.filter(function(p){return (b[p.id]||0)>0;}).length
+    +' parties par baqi hai</p></div>'
+    +'<form class="card" onsubmit="return submitRecovery(event)"><h2 class="bold">Recovery / Payment Record Karo</h2>'
+    +'<div class="grid g2 mt" style="gap:.75rem"><div class="grid g5" style="grid-column:1/-1">'
+    +field("Party",'<select class="input" id="rec-party">'
+      +d.parties.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+' — baqi '+rs(b[p.id]||0)+'</option>';}).join("")
+      +'</select>')
+    +field("Amount (Rs)",'<input class="input" id="rec-amount" type="number" min="0" value="0">')
+    +field("Payment method",'<select class="input" id="rec-method">'
+      +[["cash","Cash"],["jazzcash","JazzCash"],["easypaisa","Easypaisa"],["bank","Bank Transfer"],["cheque","Cheque"]]
+        .map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>';}).join("")+'</select>')
+    +field("Reference / TID",'<input class="input" id="rec-ref" placeholder="JC-123456">')
+    +field("Note",'<input class="input" id="rec-note" placeholder="Optional">')
+    +'</div></div>'
+    +'<button type="submit" class="btn mt">Payment Record Karo</button></form>'
+    +'<section class="card"><h2 class="bold">Party Balances</h2><div class="rows">'
+    +(sorted.length?sorted.map(function(p){
+      var bal=b[p.id]||0,over=p.creditLimit>0&&bal>p.creditLimit;
+      return '<div class="row small"><div><p class="bold">'+esc(p.name)
+        +(over?' <span class="badge b-blocked">Credit limit cross</span>':"")+'</p>'
+        +'<p class="xs dim">'+esc(p.ownerName)+(p.area?" • "+esc(p.area):"")+(p.city?", "+esc(p.city):"")
+        +(p.creditLimit>0?" • Limit "+rs(p.creditLimit):"")+'</p></div>'
+        +'<p class="xbold num" style="font-size:1.125rem;'+(bal>0?"":"color:#16a34a")+'">'
+        +(bal>0?rs(bal):"Clear")+'</p>'
+        +(p.phone&&bal>0?'<a class="btn-wa" style="padding:.5rem .75rem;font-size:.75rem" target="_blank" rel="noreferrer" href="'
+          +waLink(p.phone,"Assalam-o-Alaikum "+(p.ownerName||p.name)+", aapka udhaar balance "+rs(bal)+" baqi hai. Meharbani karke payment kar dein — cash, JazzCash, Easypaisa ya bank, jo asaan lage. Shukriya.")
+          +'">WhatsApp Reminder</a>':"")+'</div>';}).join("")
+      :'<p class="small dim" style="padding:.75rem 0">Abhi koi party nahi.</p>')
+    +'</div></section></div>';
+}
+
+/* ---- Parties ---- */
+function submitParty(ev){ev.preventDefault();
+  var t=tenant(),d=tdata(t.id);
+  var name=val("party-name");
+  if(name.length<2){setNote("Party ka naam likho.",true);render();return false;}
+  d.parties.push({id:d.seq.party++,name:name,ownerName:val("party-owner"),phone:val("party-phone"),
+    city:val("party-city"),area:val("party-area"),
+    creditLimit:Number(val("party-limit"))||0,openingBalance:Number(val("party-opening"))||0});
+  log(t.id,name+" party add ho gayi");
+  setNote(name+" party add ho gayi.");render();return false;
+}
+function deleteParty(id){
+  var t=tenant(),d=tdata(t.id);
+  d.parties=d.parties.filter(function(p){return p.id!==id;});
+  setNote("Party delete ho gayi.");render();
+}
+function tabParties(t){
+  var d=tdata(t.id),b=balances(t.id);
+  var shown=d.parties.filter(function(p){
+    return (p.name+" "+p.ownerName+" "+p.city+" "+p.area).toLowerCase()
+      .indexOf(partyQuery.toLowerCase())>-1;});
+  return '<div class="grid mt" style="gap:1rem">'
+    +'<form class="card" onsubmit="return submitParty(event)"><h2 class="bold">Nayi Party Add Karo</h2>'
+    +'<div class="grid g4 mt">'
+    +field("Shop / Party ka naam",'<input class="input" id="party-name" placeholder="Al-Madina Store">')
+    +field("Owner ka naam",'<input class="input" id="party-owner">')
+    +field("WhatsApp / Phone",'<input class="input" id="party-phone" placeholder="0300-1234567">')
+    +field("City",'<input class="input" id="party-city">')
+    +field("Area / Route",'<input class="input" id="party-area" placeholder="Ichhra">')
+    +field("Credit limit (Rs)",'<input class="input" id="party-limit" type="number" min="0" value="0">')
+    +field("Purana udhaar / Opening (Rs)",'<input class="input" id="party-opening" type="number" min="0" value="0">')
+    +'</div><button type="submit" class="btn mt">Party Add Karo</button></form>'
+    +'<section class="card"><div class="row"><h2 class="bold">Parties ('+d.parties.length+')</h2>'
+    +'<input class="input" style="max-width:13.75rem" aria-label="Party search" placeholder="Search…" value="'
+    +esc(partyQuery)+'" oninput="partyQuery=this.value;render();var e=document.querySelector(\'[aria-label=\\\'Party search\\\']\');e.focus();e.setSelectionRange(e.value.length,e.value.length)"></div>'
+    +'<div class="rows">'
+    +(shown.length?shown.map(function(p){
+      return '<div class="row small"><div><p class="bold">'+esc(p.name)+'</p>'
+        +'<p class="xs dim">'+esc(p.ownerName)+(p.phone?" • "+esc(p.phone):"")
+        +(p.area?" • "+esc(p.area):"")+(p.city?", "+esc(p.city):"")
+        +(p.creditLimit>0?" • Limit "+rs(p.creditLimit):"")+'</p></div>'
+        +'<p class="xbold num">'+((b[p.id]||0)>0?"Udhaar "+rs(b[p.id]||0):"Clear")+'</p>'
+        +'<button type="button" class="btn-ghost" onclick="deleteParty('+p.id+')">Delete</button></div>';}).join("")
+      :'<p class="small dim" style="padding:.75rem 0">Koi party nahi mili.</p>')
+    +'</div></section></div>';
+}
+
+/* ---- Inventory ---- */
+function submitProduct(ev){ev.preventDefault();
+  var t=tenant(),d=tdata(t.id),name=val("prod-name");
+  if(name.length<2){setNote("Product ka naam likho.",true);render();return false;}
+  d.products.push({id:d.seq.product++,name:name,sku:val("prod-sku"),unit:val("prod-unit"),
+    stock:Number(val("prod-stock"))||0,reorderLevel:Number(val("prod-reorder"))||0,
+    costPrice:Number(val("prod-cost"))||0,salePrice:Number(val("prod-sale"))||0});
+  log(t.id,name+" stock mein add ho gaya");
+  setNote(name+" stock mein add ho gaya.");render();return false;
+}
+function adjustStock(id,delta){
+  var d=tdata(tenant().id);
+  var p=d.products.filter(function(x){return x.id===id;})[0];
+  if(p)p.stock=Math.max(0,p.stock+delta);
+  render();
+}
+function deleteProduct(id){
+  var d=tdata(tenant().id);
+  d.products=d.products.filter(function(p){return p.id!==id;});
+  setNote("Product delete ho gaya.");render();
+}
+function tabInventory(t){
+  var d=tdata(t.id);
+  var stockValue=d.products.reduce(function(a,p){return a+p.stock*p.costPrice;},0);
+  return '<div class="grid mt" style="gap:1rem">'
+    +'<form class="card" onsubmit="return submitProduct(event)"><h2 class="bold">Naya Product Add Karo</h2>'
+    +'<div class="grid g4 mt">'
+    +field("Product ka naam",'<input class="input" id="prod-name" placeholder="Dalda Cooking Oil 5L">')
+    +field("SKU / Code",'<input class="input" id="prod-sku" placeholder="OIL-5L">')
+    +field("Unit",'<select class="input" id="prod-unit">'
+      +["carton","pcs","box","kg","litre","dozen"].map(function(u){
+        return '<option value="'+u+'">'+u+'</option>';}).join("")+'</select>')
+    +field("Stock qty",'<input class="input" id="prod-stock" type="number" min="0" value="0">')
+    +field("Low-stock alert level",'<input class="input" id="prod-reorder" type="number" min="0" value="10">')
+    +field("Cost price (Rs)",'<input class="input" id="prod-cost" type="number" min="0" value="0">')
+    +field("Sale price (Rs)",'<input class="input" id="prod-sale" type="number" min="0" value="0">')
+    +'</div><button type="submit" class="btn mt">Product Add Karo</button></form>'
+    +'<section class="card"><div class="row"><h2 class="bold">Inventory ('+d.products.length+' products)</h2>'
+    +'<p class="small bold num">Stock value: '+rs(stockValue)+'</p></div><div class="rows">'
+    +(d.products.length?d.products.map(function(p){
+      return '<div class="row small"><div style="min-width:11rem"><p class="bold">'+esc(p.name)
+        +(p.stock<=p.reorderLevel?' <span class="badge b-demo">Low stock</span>':"")+'</p>'
+        +'<p class="xs dim">'+(p.sku?esc(p.sku)+" • ":"")+'Cost '+rs(p.costPrice)+' • Sale '+rs(p.salePrice)+'</p></div>'
+        +'<div style="display:flex;align-items:center;gap:.5rem">'
+        +'<button type="button" class="btn-ghost" aria-label="'+esc(p.name)+' stock kam karo" onclick="adjustStock('+p.id+',-1)">−</button>'
+        +'<p class="xbold num" style="min-width:5.6rem;text-align:center">'+p.stock+' '+esc(p.unit)+'</p>'
+        +'<button type="button" class="btn-ghost" aria-label="'+esc(p.name)+' stock barhao" onclick="adjustStock('+p.id+',1)">+</button>'
+        +'<button type="button" class="btn-ghost" onclick="deleteProduct('+p.id+')">Delete</button>'
+        +'</div></div>';}).join("")
+      :'<p class="small dim" style="padding:.75rem 0">Abhi koi product nahi.</p>')
+    +'</div></section></div>';
+}
+
+/* ---- Payments ---- */
+function tabPayments(t){
+  var d=tdata(t.id);
+  var byMethod=["cash","jazzcash","easypaisa","bank","cheque"].map(function(m){
+    var list=d.payments.filter(function(p){return p.method===m;});
+    return {method:m,count:list.length,
+      total:list.reduce(function(a,p){return a+p.amount;},0)};});
+  return '<div class="grid mt" style="gap:1rem">'
+    +'<div class="grid stats2" style="grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))">'
+    +byMethod.map(function(x){return '<div class="card"><p class="xs bold dim">'+METHOD[x.method]+'</p>'
+      +'<p class="xbold num" style="margin-top:.25rem;font-size:1.125rem">'+rs(x.total)+'</p>'
+      +'<p class="xs dim">'+x.count+' payments</p></div>';}).join("")+'</div>'
+    +'<section class="card"><h2 class="bold">Sab Payments / Recovery ('+d.payments.length+')</h2><div class="rows">'
+    +(d.payments.length?d.payments.map(function(p){
+      return '<div class="row small"><div><p class="bold">'+esc(p.partyName)+'</p>'
+        +'<p class="xs dim">'+new Date(p.createdAt).toLocaleString()
+        +(p.reference?" • Ref: "+esc(p.reference):"")+(p.note?" • "+esc(p.note):"")+'</p></div>'
+        +'<div style="text-align:right"><p class="xbold num">'+rs(p.amount)+'</p>'
+        +'<p class="xs bold" style="color:var(--accent)">'+esc(METHOD[p.method]||p.method)+'</p></div></div>';}).join("")
+      :'<p class="small dim" style="padding:.75rem 0">Abhi koi payment record nahi. Udhaar Ledger se recovery record karo.</p>')
+    +'</div></section></div>';
+}
+
+/* ---- Staff ---- */
+function submitStaff(ev){ev.preventDefault();
+  var t=tenant(),d=tdata(t.id),name=val("staff-name");
+  if(name.length<2){setNote("Staff ka naam likho.",true);render();return false;}
+  d.staff.push({id:d.seq.staff++,name:name,role:val("staff-role"),route:val("staff-route"),
+    phone:val("staff-phone"),salary:Number(val("staff-salary"))||0});
+  log(t.id,name+" staff mein add ho gaya");
+  setNote(name+" staff mein add ho gaya.");render();return false;
+}
+function deleteStaff(id){
+  var d=tdata(tenant().id);
+  d.staff=d.staff.filter(function(s){return s.id!==id;});
+  setNote("Staff remove ho gaya.");render();
+}
+function tabStaff(t){
+  var d=tdata(t.id);
+  return '<div class="grid mt" style="gap:1rem">'
+    +'<form class="card" onsubmit="return submitStaff(event)"><h2 class="bold">Staff Add Karo</h2>'
+    +'<div class="grid mt" style="grid-template-columns:repeat(auto-fit,minmax(10rem,1fr))">'
+    +field("Naam",'<input class="input" id="staff-name">')
+    +field("Role",'<select class="input" id="staff-role">'
+      +Object.keys(ROLE).map(function(k){return '<option value="'+k+'">'+ROLE[k]+'</option>';}).join("")
+      +'</select>')
+    +field("Route / Area",'<input class="input" id="staff-route" placeholder="Ichhra + Valencia">')
+    +field("Phone",'<input class="input" id="staff-phone">')
+    +field("Salary (Rs/month)",'<input class="input" id="staff-salary" type="number" min="0" value="0">')
+    +'</div><button type="submit" class="btn mt">Staff Add Karo</button></form>'
+    +'<section class="card"><h2 class="bold">Team ('+d.staff.length+')</h2><div class="rows">'
+    +(d.staff.length?d.staff.map(function(s){
+      return '<div class="row small"><div><p class="bold">'+esc(s.name)
+        +' <span class="badge b-active">'+esc(ROLE[s.role]||s.role)+'</span></p>'
+        +'<p class="xs dim">'+esc(s.route)+(s.phone?" • "+esc(s.phone):"")
+        +(s.salary>0?" • Salary "+rs(s.salary):"")+'</p></div>'
+        +'<button type="button" class="btn-ghost" onclick="deleteStaff('+s.id+')">Remove</button></div>';}).join("")
+      :'<p class="small dim" style="padding:.75rem 0">Abhi koi staff nahi.</p>')
+    +'</div></section>'
+    +'<section class="card"><h2 class="bold">Activity / History</h2>'
+    +'<ul class="small dim" style="list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.375rem">'
+    +(d.activity.length?d.activity.map(function(a){
+      return '<li>• '+esc(a.text)+' <span class="xs">('+new Date(a.createdAt).toLocaleString()+')</span></li>';}).join("")
+      :'<li>Abhi koi activity nahi.</li>')
+    +'</ul></section></div>';
+}
+
+/* ---- Subscription ---- */
+function copyText(label,value,btn){
+  function done(){btn.textContent="Copy ho gaya: "+value;
+    setTimeout(function(){btn.textContent="Number Copy Karo";},2500);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(value).then(done,function(){btn.textContent=label+": "+value;});
+  }else btn.textContent=label+": "+value;
+}
+function submitSubscription(ev){ev.preventDefault();
+  var t=tenant(),d=tdata(t.id);
+  var amount=Number(val("sub-amount"))||0,method=val("sub-method");
+  var reference=val("sub-ref"),noteText=val("sub-note");
+  if(amount<=0||reference.length<3){
+    setNote("Amount aur transaction reference (TID) likho.",true);render();return false;}
+  d.subscriptionPayments.unshift({id:d.seq.sub++,amount:amount,method:method,
+    reference:reference,note:noteText,status:"pending",createdAt:new Date().toISOString()});
+  log(t.id,"Subscription payment submit — "+rs(amount)+" ("+(METHOD[method]||method)+")");
+  setNote("Payment submit ho gayi — owner verify karke account 30 din active kar dega.");
+  render();return false;
+}
+function tabSubscription(t){
+  var d=tdata(t.id),s=DB.settings;
+  var methods=[
+    {key:"jazzcash",name:"JazzCash",title:s.jazzcashTitle,account:s.jazzcashNumber,color:"#b3001b"},
+    {key:"easypaisa",name:"Easypaisa",title:s.easypaisaTitle,account:s.easypaisaNumber,color:"#0a7a42"},
+    {key:"bank",name:s.bankName||"Bank Transfer",title:s.bankTitle,account:s.bankAccount,color:"#0c4a6e"}
+  ].filter(function(m){return m.account;});
+  var h='<div class="grid mt" style="gap:1rem">'
+    +'<div class="banner-dark"><p class="small bold" style="opacity:.8">Monthly Subscription</p>'
+    +'<p class="xbold num" style="font-size:1.875rem">'+rs(t.planPrice)
+    +'<span class="small" style="font-weight:600"> / month</span></p>'
+    +'<p class="small" style="opacity:.9;margin-top:.25rem">Status: <strong style="text-transform:capitalize">'
+    +esc(t.status)+'</strong>'
+    +(t.status==="demo"?" • 3-day demo "+daysLeft(t.demoEndsAt)+" (khatam "+fmtDateTime(t.demoEndsAt)+", phir auto-block)":"")
+    +(t.status==="active"?" • Paid "+daysLeft(t.paidUntil):"")
+    +' • Consumer ID: '+esc(t.consumerId)+'</p></div>'
+    +'<section><h2 class="bold">Payment Methods — isi par payment bhejo</h2>';
+  if(!methods.length){
+    h+='<p class="card small dim mt">Payment account details abhi set nahi hui. '
+      +(s.ownerWhatsapp?'Owner ko <a class="bold" target="_blank" rel="noreferrer" href="'
+        +waLink(s.ownerWhatsapp,"Assalam-o-Alaikum, DistroBill ("+t.consumerId+") ki monthly payment "+rs(t.planPrice)+" karni hai, payment method bata dein.")
+        +'">WhatsApp</a> par pooch lo.':"Owner se rabta karo.")+'</p>';
+  }else{
+    h+='<div class="grid g3 mt">'+methods.map(function(m){
+      return '<div class="card"><p class="xbold" style="color:'+m.color+'">'+esc(m.name)+'</p>'
+        +(m.title?'<p class="small" style="margin-top:.25rem">Title: <strong>'+esc(m.title)+'</strong></p>':"")
+        +'<p class="small num" style="word-break:break-all">'+esc(m.account)+'</p>'
+        +'<button type="button" class="btn-ghost mt" style="width:100%" onclick="copyText(\''
+        +esc(m.name)+'\',\''+esc(m.account)+'\',this)">Number Copy Karo</button></div>';}).join("")+'</div>';
+  }
+  h+='</section>'
+    +'<form class="card" onsubmit="return submitSubscription(event)">'
+    +'<h2 class="bold">Payment Kar Di? Yahan Submit Karo</h2>'
+    +'<p class="small dim mb">Transaction reference (TID) likho — owner verify karke account active kar dega.</p>'
+    +'<div class="grid g4">'
+    +field("Amount (Rs)",'<input class="input" id="sub-amount" type="number" min="0" value="'+t.planPrice+'">')
+    +field("Payment method",'<select class="input" id="sub-method">'
+      +[["jazzcash","JazzCash"],["easypaisa","Easypaisa"],["bank","Bank Transfer"],["cash","Cash"]]
+        .map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>';}).join("")+'</select>')
+    +field("Transaction reference / TID",'<input class="input" id="sub-ref" placeholder="1234567890">')
+    +field("Note",'<input class="input" id="sub-note" placeholder="Optional">')
+    +'</div>'
+    +'<div class="mt" style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:center">'
+    +'<button type="submit" class="btn">Payment Submit Karo</button>'
+    +(s.ownerWhatsapp?'<a class="btn-wa" target="_blank" rel="noreferrer" href="'
+      +waLink(s.ownerWhatsapp,"Assalam-o-Alaikum, DistroBill ("+t.consumerId+") ki payment "+rs(t.planPrice)+" kar di hai.")
+      +'">WhatsApp par bhi batao</a>':"")
+    +'</div></form>'
+    +'<section class="card"><h2 class="bold">Payment History</h2><div class="rows">'
+    +(d.subscriptionPayments.length?d.subscriptionPayments.map(function(p){
+      return '<div class="row small"><div><p class="bold num">'+rs(p.amount)+' — '
+        +esc(METHOD[p.method]||p.method)+'</p>'
+        +'<p class="xs dim">Ref: '+esc(p.reference)+' • '+new Date(p.createdAt).toLocaleString()
+        +(p.note?" • "+esc(p.note):"")+'</p></div>'+badge(p.status)+'</div>';}).join("")
+      :'<p class="small dim" style="padding:.75rem 0">Abhi koi subscription payment submit nahi hui.</p>')
+    +'</div></section></div>';
+  return h;
+}
+
+/* ============ Render ============ */
+function render(){
+  enforceExpiry();saveDB();
+  var app=document.getElementById("app");
+  if(screen.kind==="landing")app.innerHTML=renderLanding();
+  else if(screen.kind==="super")app.innerHTML=renderSuper();
+  else app.innerHTML=renderPortal();
+  window.scrollTo(0,0);
+}
+render();
+</script>
+</body>
+</html>
